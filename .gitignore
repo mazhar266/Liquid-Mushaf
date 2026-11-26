@@ -1,0 +1,18 @@
+# Local Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Keep the published reading editions available in a fresh checkout.
+/output/*
+!/output/Madinah-Mushaf-DigitalKhatt.epub
+!/output/Madinah-Mushaf-DigitalKhatt.kpf
+!/output/Madinah-Mushaf-DigitalKhatt.pdf
+!/output/Mushaf.html
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

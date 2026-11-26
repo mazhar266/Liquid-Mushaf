@@ -1,0 +1,20 @@
+* text=auto
+
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+
+# Preserve the original line endings in the upstream dataset notes.
+data/**/read.me -text
+
+# Fonts, publications, images, and packaged tools
+*.otf  binary
+*.ttf  binary
+*.epub binary
+*.kpf  binary
+*.pdf  binary
+*.png  binary
+*.jar  binary
+*.zip  binary
+*.xlsx binary
