@@ -11,6 +11,10 @@ __pycache__/
 !/output/Madinah-Mushaf-DigitalKhatt.kpf
 !/output/Madinah-Mushaf-DigitalKhatt.pdf
 !/output/Mushaf.html
+!/output/Madinah-Mushaf-DigitalKhatt-Tajweed.epub
+!/output/Madinah-Mushaf-DigitalKhatt-Tajweed.kpf
+!/output/Madinah-Mushaf-DigitalKhatt-Tajweed.pdf
+!/output/Mushaf-Tajweed.html
 
 # Desktop metadata
 .DS_Store

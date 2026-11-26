@@ -11,6 +11,7 @@ Outputs:
   - output/Madinah-Mushaf-DigitalKhatt.epub
   - output/Mushaf.html (standalone, font embedded as base64)
 """
+import argparse
 import base64
 import hashlib
 import io
@@ -18,6 +19,8 @@ import json
 import re
 import zipfile
 from pathlib import Path
+
+from tajweed import ink_word_codes, iter_colored_words, load_tajweed, source_digest
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
@@ -27,8 +30,8 @@ OUT = ROOT / "output"
 FONT_PATH = DATA / "DigitalKhattNewMadina-VF.ttf"
 FONT_LICENSE = DATA / "New-Madina-OFL.txt"
 PAGES_JSON = BUILD / "madina_pages.json"
-WIDTHS_JSON = BUILD / "madina_line_widths.json"
 AYAH_IMAGES = BUILD / "ayah_markers.zip"
+INK_FONT = BUILD / "tajweed_ink.ttf"
 HAFS_JSON = DATA / "UthmanicHafs_v2-0 data" / "hafsData_v2-0.json"
 
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -48,32 +51,6 @@ def load_pages():
         return json.load(fh)
 
 
-def source_digest(pages):
-    # Hash the strings, independent of JSON formatting or checkout line endings.
-    text = json.dumps(pages, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def load_line_widths(pages):
-    """Return verified widths in em, or use normal text flow without a cache."""
-    try:
-        data = json.loads(WIDTHS_JSON.read_text(encoding="utf-8"))
-        if (data["sourceSha256"] != source_digest(pages)
-                or data["fontSha256"] != hashlib.sha256(FONT_PATH.read_bytes()).hexdigest()):
-            raise ValueError("source or font has changed")
-        units = data["unitsPerEm"]
-        widths = data["widths"]
-        if type(units) is not int or units <= 0 or len(widths) != len(pages):
-            raise ValueError("invalid units or page count")
-        for page, row in zip(pages, widths):
-            if len(row) != len(page) or any(type(w) is not int or w <= 0 for w in row):
-                raise ValueError("invalid line widths")
-        return [[width / units for width in row] for row in widths]
-    except (OSError, ValueError, TypeError, KeyError) as error:
-        print(f"Using plain reflow without line measurements ({error}).")
-        return None
-
-
 def load_surah_meta():
     """sura_no -> (english name, arabic name) from KFGQPC data."""
     with io.open(HAFS_JSON, encoding="utf-8-sig") as fh:
@@ -84,24 +61,25 @@ def load_surah_meta():
     return meta
 
 
-def split_surahs(pages, widths=None):
+def split_surahs(pages, tajweed=None):
     """Keep each source page start attached to its first heading or text line."""
     surahs = []
     cur = None
     for pno, pg in enumerate(pages, 1):
         for line_index, ln in enumerate(pg):
+            runs = tajweed.pages[pno - 1][line_index] if tajweed else ()
             if SURAH_RE.match(ln):
                 cur = {
                     "no": len(surahs) + 1,
                     "header": ln,
+                    "header_runs": runs,
                     "start_page": pno,
                     "starts_page": line_index == 0,
                     "lines": [],
                 }
                 surahs.append(cur)
             elif cur is not None:
-                width = widths[pno - 1][line_index] if widths is not None else None
-                cur["lines"].append((pno if line_index == 0 else None, ln, width))
+                cur["lines"].append((pno if line_index == 0 else None, ln, runs))
             else:
                 # text before the first header (should not happen)
                 raise SystemExit(f"unexpected text before first surah: {ln!r}")
@@ -112,6 +90,65 @@ def split_surahs(pages, widths=None):
 
 def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def colored_word(word, runs, codes):
+    """Keep native colored Unicode for selection, accessibility and reader fallback."""
+    if not runs:
+        return esc(word)
+    parts = []
+    cursor = 0
+    for left, right, color in runs:
+        parts.append(esc(word[cursor:left]))
+        parts.append(f'<span class="tj-{color}">{esc(word[left:right])}</span>')
+        cursor = right
+    parts.append(esc(word[cursor:]))
+    ink = chr(codes[word, runs])
+    return ('<span class="tj-word"><span class="tj-native"><span class="tj-text">' + "".join(parts)
+            + f'</span></span><span class="tj-ink" dir="ltr" aria-hidden="true" data-ink="{ink}"></span></span>')
+
+
+def palette_css(tajweed):
+    if not tajweed:
+        return ""
+    rules = "\n".join(f".tj-{name} {{ color: {color}; }}" for name, color in tajweed.palette.items())
+    return "\n" + rules + """
+@font-face {
+  font-family: "Liquid Quran Tajweed Ink";
+  src: url("../fonts/tajweed_ink.ttf") format("truetype");
+}
+.tj-ink { display: none; }
+/* This face gives ASCII zero a 12em advance. The two clips follow its
+   measured width, so a reader that drops embedded fonts shows native Arabic. */
+@supports font-tech(color-COLRv0) and (clip-path: inset(0 max(0px, 1ch) 0 0)) {
+  .tj-word { position: relative; display: inline-block; }
+  .tj-native, .tj-ink { font-family: "Liquid Quran Tajweed Ink", serif; }
+  .tj-native {
+    display: inline-block;
+    clip-path: inset(-3em max(-2em, calc(8ch - 16em)) -3em -2em);
+  }
+  .tj-text { font-family: "DigitalKhatt New Madina", serif; }
+  .tj-ink {
+    display: block; position: absolute; inset: 0;
+    text-align: left; text-align-last: left;
+    clip-path: inset(-3em max(-2em, calc(100% + 5em - 2ch)) -3em -2em);
+    pointer-events: none; user-select: none;
+  }
+  .tj-ink::before { content: attr(data-ink); }
+}
+"""
+
+
+def load_ink_font(pages, tajweed, codes):
+    font = INK_FONT.read_bytes()
+    metadata = json.loads(INK_FONT.with_suffix(".json").read_text(encoding="utf-8"))
+    expected = {"sourceSha256": source_digest(pages),
+                "annotationSha256": source_digest([tajweed.palette, tajweed.pages]),
+                "baseFontSha256": hashlib.sha256(FONT_PATH.read_bytes()).hexdigest(),
+                "inkSha256": hashlib.sha256(font).hexdigest(), "wordCount": len(codes)}
+    if any(metadata.get(key) != value for key, value in expected.items()):
+        raise ValueError("The tajweed paint font is out of date. Run build/make_tajweed_ink.py.")
+    return font
 
 
 # --------------------------------------------------------------------------- CSS
@@ -156,6 +193,7 @@ body {
   text-indent: 0;
   text-align: justify;
   text-align-last: start;
+  text-justify: inter-word;
   hyphens: none;
   container-type: inline-size;
   overflow-x: clip;
@@ -163,24 +201,6 @@ body {
 .ayah-ending, .ayah-marker { white-space: nowrap; }
 @container (max-width: 7em) {
   .ayah-ending { white-space: normal; }
-  .source-line { overflow-wrap: break-word; }
-}
-/* At a printed page's text measure, align the original lines to both edges.
-   Outside this band the same inline text wraps naturally at word boundaries. */
-@container (min-width: 12.65em) and (max-width: 14em) {
-  .source-line.fitted {
-    display: block;
-    width: calc(100%% / var(--fit));
-    transform: scaleX(var(--fit));
-    transform-origin: right center;
-    text-align-last: justify;
-  }
-  .source-line.short-line {
-    width: 100%%;
-    transform: none;
-    text-align: center;
-    text-align-last: center;
-  }
 }
 .credit, .font-license { font-family: serif; font-size: 0.9em; }
 .credit { text-align: center; }
@@ -225,7 +245,7 @@ def xhtml_doc(lang_dir, title, body):
 """
 
 
-def cover_xhtml():
+def cover_xhtml(tajweed=None):
     body = """
 <div class="cover">
   <p class="big">ٱلْقُرْآنُ ٱلْكَرِيم</p>
@@ -233,6 +253,8 @@ def cover_xhtml():
   <p class="eng" dir="ltr" lang="en">Madinah Mushaf &#8212; DigitalKhatt New Madina</p>
 </div>
 """
+    if tajweed:
+        body = body.replace("</div>", '<p class="sub">طبعة التجويد الملوّن</p>\n</div>')
     return xhtml_doc("ar", "ٱلْقُرْآنُ ٱلْكَرِيم", body)
 
 
@@ -263,23 +285,27 @@ def page_anchor(page, epub):
             f' aria-label="صفحة {label}" title="{label}"></span>')
 
 
-def surah_markup(surah, epub):
+def surah_markup(surah, epub, codes=None):
     heading = "h1" if epub else "h2"
     anchor = page_anchor(surah["start_page"], epub) if surah["starts_page"] else ""
+    header = " ".join(colored_word(word, pattern, codes)
+                      for word, pattern in iter_colored_words(surah["header"], surah["header_runs"]))
     parts = [f'<{heading} id="s{surah["no"]}" class="surah-head">'
-             f'{anchor}{esc(surah["header"])}</{heading}>']
-    lines = []
-    for page_start, text, width in surah["lines"]:
+             f'{anchor}{header}</{heading}>']
+    paragraph = []
+    for page_start, text, runs in surah["lines"]:
         anchor = page_anchor(page_start, epub) if page_start is not None else ""
         if text == BASMALA:
-            if lines:
-                parts.append(f'<p class="quran-text">{" ".join(lines)}</p>')
-                lines.clear()
-            parts.append(f'<p class="basmala">{anchor}{esc(text)}</p>')
+            if paragraph:
+                parts.append(f'<p class="quran-text">{" ".join(paragraph)}</p>')
+                paragraph.clear()
+            marked = " ".join(colored_word(word, pattern, codes)
+                              for word, pattern in iter_colored_words(text, runs))
+            parts.append(f'<p class="basmala">{anchor}{marked}</p>')
             continue
 
-        words = []
-        for word in text.split(" "):
+        # A printed line or page can begin with the preceding word's ornament.
+        for word, pattern in iter_colored_words(text, runs):
             if AYAH_MARKER_RE.fullmatch(word):
                 if epub:
                     number = int(word[1:])
@@ -287,27 +313,28 @@ def surah_markup(surah, epub):
                               f' alt="{word}"/>')
                 else:
                     marker = f'<span class="ayah-marker">{word}</span>'
-                if words:
-                    words[-1] = f'<span class="ayah-ending">{words[-1]} {marker}</span>'
+                marker = anchor + marker
+                if paragraph:
+                    paragraph[-1] = f'<span class="ayah-ending">{paragraph[-1]} {marker}</span>'
                 else:
-                    words.append(marker)
+                    paragraph.append(marker)
             else:
-                words.append(esc(word))
-        attrs = 'class="source-line"'
-        if width is not None:
-            fit = min(1.0, 12.65 / (width + 0.16))
-            short = " short-line" if width < 10.0 else ""
-            attrs = f'class="source-line fitted{short}" style="--fit:{fit:.4f}"'
-        lines.append(f'<span {attrs}>{anchor}{" ".join(words)}</span>')
-    if lines:
-        parts.append(f'<p class="quran-text">{" ".join(lines)}</p>')
+                paragraph.append(anchor + colored_word(word, pattern, codes))
+            anchor = ""
+    if paragraph:
+        parts.append(f'<p class="quran-text">{" ".join(paragraph)}</p>')
     return '<div class="reading-column"><section class="mushaf">\n' + "\n".join(parts) + '\n</section></div>'
 
 
 # ----------------------------------------------------------------------- EPUB
-def build_epub(surahs, meta):
-    book = OUT / "Madinah-Mushaf-DigitalKhatt.epub"
-    uid = "urn:uuid:8f2b1c66-9c3a-4c2e-9a44-83158e11d479"
+def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
+    suffix = "-Tajweed" if tajweed else ""
+    book = OUT / f"Madinah-Mushaf-DigitalKhatt{suffix}.epub"
+    uid = ("urn:uuid:7e500d27-f500-4562-a324-c64e08f4f29b" if tajweed
+           else "urn:uuid:8f2b1c66-9c3a-4c2e-9a44-83158e11d479")
+    title = f"{BOOK_TITLE_AR} — Mushaf Al-Madinah"
+    if tajweed:
+        title += " — التجويد الملوّن (Tajweed)"
 
     manifest, spine, nav_ol, ncx_pts = [], [], [], []
     page_links = []
@@ -316,6 +343,8 @@ def build_epub(surahs, meta):
     manifest.append('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>')
     manifest.append('<item id="css" href="css/style.css" media-type="text/css"/>')
     manifest.append(f'<item id="font" href="fonts/{FONT_PATH.name}" media-type="font/ttf"/>')
+    if tajweed:
+        manifest.append('<item id="tajweed-ink" href="fonts/tajweed_ink.ttf" media-type="font/ttf"/>')
     manifest.append(f'<item id="font-license" href="licenses/{FONT_LICENSE.name}" media-type="text/plain" fallback="info"/>')
     manifest.append('<item id="coverpage" href="text/cover.xhtml" media-type="application/xhtml+xml"/>')
     manifest.append('<item id="info" href="text/info.xhtml" media-type="application/xhtml+xml"/>')
@@ -333,7 +362,7 @@ def build_epub(surahs, meta):
     for s in surahs:
         en, ar = meta.get(s["no"], ("", ""))
         fname = f"text/s{s['no']:03d}.xhtml"
-        chapters[f"OEBPS/{fname}"] = xhtml_doc("ar", f"{s['no']}. {en}", surah_markup(s, epub=True))
+        chapters[f"OEBPS/{fname}"] = xhtml_doc("ar", f"{s['no']}. {en}", surah_markup(s, epub=True, codes=codes))
         manifest.append(f'<item id="s{s["no"]:03d}" href="{fname}" media-type="application/xhtml+xml"/>')
         spine.append(f'<itemref idref="s{s["no"]:03d}"/>')
         nav_ol.append(f'<li><a href="{fname}">{esc(s["header"])} <span class="toc-en">{s["no"]}. {esc(en)} · ص{str(s["start_page"]).translate(AR_DIGITS)}</span></a></li>')
@@ -349,7 +378,7 @@ def build_epub(surahs, meta):
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="{LANG}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="bookid">{uid}</dc:identifier>
-    <dc:title>{BOOK_TITLE_AR} — Mushaf Al-Madinah</dc:title>
+    <dc:title>{title}</dc:title>
     <dc:language>{LANG}</dc:language>
     <dc:publisher>Liquid Quran</dc:publisher>
     <dc:description>مصحف المدينة النبوية بالرسم العثماني بخطّ DigitalKhatt New Madina.</dc:description>
@@ -399,7 +428,7 @@ def build_epub(surahs, meta):
     <meta name="dtb:uid" content="{uid}"/>
     <meta name="dtb:depth" content="1"/>
   </head>
-  <docTitle><text>{esc(BOOK_TITLE)}</text></docTitle>
+  <docTitle><text>{esc(BOOK_TITLE)}{" — Tajweed" if tajweed else ""}</text></docTitle>
   <navMap>
 {ncx_points}
   </navMap>
@@ -419,11 +448,13 @@ def build_epub(surahs, meta):
         "OEBPS/content.opf": opf,
         "OEBPS/nav.xhtml": nav,
         "OEBPS/toc.ncx": ncx,
-        "OEBPS/css/style.css": CSS + EPUB_MARKER_CSS,
-        "OEBPS/text/cover.xhtml": cover_xhtml(),
+        "OEBPS/css/style.css": CSS + EPUB_MARKER_CSS + palette_css(tajweed),
+        "OEBPS/text/cover.xhtml": cover_xhtml(tajweed),
         "OEBPS/text/info.xhtml": info_xhtml(),
     }
     files.update(chapters)
+    if tajweed:
+        files["OEBPS/fonts/tajweed_ink.ttf"] = ink_font
     files.update({f"OEBPS/images/ayah/{name}": png for name, png in ayah_images.items()})
 
     with zipfile.ZipFile(book, "w") as zf:
@@ -440,19 +471,25 @@ def build_epub(surahs, meta):
 
 
 # ----------------------------------------------------------------- single HTML
-def build_standalone_html(surahs):
+def build_standalone_html(surahs, tajweed=None, codes=None, ink_font=None):
     b64 = base64.b64encode(FONT_PATH.read_bytes()).decode()
     css = CSS.replace(f'url("../fonts/{FONT_PATH.name}")', f'url("data:font/ttf;base64,{b64}")')
     css += "\n@page { margin: 1cm; }\n"
+    css += palette_css(tajweed)
+    if tajweed:
+        encoded = base64.b64encode(ink_font).decode("ascii")
+        css = css.replace('../fonts/tajweed_ink.ttf', f'data:font/ttf;base64,{encoded}')
 
     body = ['<div class="cover"><p class="big">ٱلْقُرْآنُ ٱلْكَرِيم</p><p class="sub">مُصْحَفُ ٱلْمَدِينَةِ ٱلنَّبَوِيَّة</p><p class="eng" dir="ltr" lang="en">Madinah Mushaf — DigitalKhatt New Madina</p></div>']
-    body.extend(surah_markup(s, epub=False) for s in surahs)
+    if tajweed:
+        body[0] = body[0].replace("</div>", '<p class="sub">طبعة التجويد الملوّن</p></div>')
+    body.extend(surah_markup(s, epub=False, codes=codes) for s in surahs)
     html = f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{BOOK_TITLE}</title>
+<title>{BOOK_TITLE}{" — Tajweed" if tajweed else ""}</title>
 <style>
 {css}
 </style>
@@ -464,19 +501,25 @@ def build_standalone_html(surahs):
 </body>
 </html>
 """
-    out = OUT / "Mushaf.html"
+    out = OUT / ("Mushaf-Tajweed.html" if tajweed else "Mushaf.html")
     out.write_text(html, encoding="utf-8")
     print("HTML written:", out, f"({out.stat().st_size/1e6:.1f} MB)")
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Build the reflowable Madinah Mushaf.")
+    parser.add_argument("--tajweed", action="store_true", help="build the separate DigitalKhatt tajweed color edition")
+    args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     pages = load_pages()
     meta = load_surah_meta()
-    surahs = split_surahs(pages, load_line_widths(pages))
+    tajweed = load_tajweed(pages) if args.tajweed else None
+    codes = ink_word_codes(pages, tajweed) if tajweed else None
+    ink_font = load_ink_font(pages, tajweed, codes) if tajweed else None
+    surahs = split_surahs(pages, tajweed)
     print(f"pages: {len(pages)}, surahs: {len(surahs)}")
-    build_epub(surahs, meta)
-    build_standalone_html(surahs)
+    build_epub(surahs, meta, tajweed, codes, ink_font)
+    build_standalone_html(surahs, tajweed, codes, ink_font)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,10 @@ import json
 
 import uharfbuzz as hb
 
-from make_epub import FONT_PATH, WIDTHS_JSON, load_pages, source_digest
+from make_epub import BUILD, FONT_PATH, load_pages, source_digest
+
+
+WIDTHS_JSON = BUILD / "madina_line_widths.json"
 
 
 def measure(font, text):

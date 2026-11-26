@@ -11,10 +11,6 @@ from pathlib import Path
 from make_epub import FONT_PATH, OUT
 
 
-BOOK = OUT / "Madinah-Mushaf-DigitalKhatt.epub"
-PROOF = BOOK.with_suffix(".kpf")
-
-
 def installed_previewer():
     result = subprocess.run(
         ["powershell.exe", "-NoProfile", "-Command",
@@ -39,6 +35,8 @@ def verify_font(proof):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tajweed", action="store_true",
+                        help="convert the color-coded tajweed EPUB")
     parser.add_argument("--previewer-dir", type=Path,
                         help="installed folder containing KindlePreviewerCLI.exe and resources/")
     args = parser.parse_args()
@@ -47,8 +45,11 @@ def main():
     source = args.previewer_dir or installed_previewer()
     if not (source / "KindlePreviewerCLI.exe").is_file():
         parser.error(f"KindlePreviewerCLI.exe was not found in {source}")
-    if not BOOK.is_file():
-        parser.error("Run make_epub.py first.")
+    name = "Madinah-Mushaf-DigitalKhatt-Tajweed" if args.tajweed else "Madinah-Mushaf-DigitalKhatt"
+    book = OUT / (name + ".epub")
+    proof = book.with_suffix(".kpf")
+    if not book.is_file():
+        parser.error(f"Build {book.name} first.")
     with tempfile.TemporaryDirectory(prefix="mushaf-kindle-") as folder:
         scratch = Path(folder)
         # In the WindowsApps install, Kindle can silently drop validated fonts
@@ -63,7 +64,7 @@ def main():
         env["PATH"] = str(runtime) + os.pathsep + env.get("PATH", "")
         # The CLI derives its own temp paths from the input basename.
         staged_book = scratch / (scratch.name + ".epub")
-        shutil.copyfile(BOOK, staged_book)
+        shutil.copyfile(book, staged_book)
         converted = scratch / "converted"
         converted.mkdir()
         subprocess.run([app / "KindlePreviewerCLI.exe", staged_book, "--convert",
@@ -71,10 +72,10 @@ def main():
         candidate = converted / "KPF" / (staged_book.stem + "_epub.kpf")
         verify_font(candidate)
         with tempfile.TemporaryDirectory(dir=OUT) as staging:
-            staged = Path(staging) / PROOF.name
+            staged = Path(staging) / proof.name
             shutil.copyfile(candidate, staged)
-            staged.replace(PROOF)
-    print(f"Verified DigitalKhatt in {PROOF}")
+            staged.replace(proof)
+    print(f"Verified DigitalKhatt in {proof}")
 
 
 if __name__ == "__main__":
