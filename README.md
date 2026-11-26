@@ -1,6 +1,8 @@
-# Liquid Quran
+# Liquid Mushaf
 
-Liquid Quran brings all 114 surahs of the Madinah Mushaf into a single resizable EPUB with monochrome Arabic calligraphy and ornamental ayah numbers. A companion PDF preserves the 604 source pages for readers who prefer the printed layout.
+<img src="cover.png" width="300" alt="Liquid Mushaf cover with gold Arabic calligraphy on dark green and the subtitle ‘Unchanging text. Fluid presentation.’">
+
+Liquid Mushaf brings all 114 surahs of the Madinah Mushaf into a single resizable EPUB with monochrome Arabic calligraphy and ornamental ayah numbers. A companion PDF preserves the 604 source pages for readers who prefer the printed layout.
 
 | Edition | Resizable EPUB | Kindle Previewer | Print-style PDF | Offline browser |
 | --- | --- | --- | --- | --- |
