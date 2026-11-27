@@ -1,6 +1,7 @@
 """Build the 604-page print Mushaf with uharfbuzz, fonttools and PyMuPDF."""
 
 import argparse
+from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,18 +11,23 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-from make_epub import AR_DIGITS, BASMALA, FONT_LICENSE, FONT_PATH, OUT, SURAH_RE, load_pages
+from make_epub import (
+    AR_DIGITS, BASMALA, FONT_LICENSE, FONT_PATH, OUT, SURAH_RE,
+    WORD_WIDTH_FACTOR, load_pages,
+)
 from tajweed import glyph_colors, load_tajweed
 
 
-# 5 × 8 inch portrait pages, with the reading edition's 13.04 em text
-# measure and 1.44 em baseline spacing, expressed in PDF points.
-PAGE_WIDTH, PAGE_HEIGHT = 360, 576
+# PDF points. Keep the 5 inch page width and 15 source lines on a full page.
+PAGE_WIDTH, PAGE_HEIGHT = 360, 702
 MARGIN = 19.5
 TEXT_WIDTH = PAGE_WIDTH - 2 * MARGIN
-FONT_SIZE = TEXT_WIDTH / 13.04
-LEADING = 1.44 * FONT_SIZE
-FIRST_BASELINE = 42.5  # distance from the top edge
+FONT_SIZE = 23.5
+MIN_LEADING = 1.65 * FONT_SIZE
+MIN_INK_GAP = 4
+TOP_MARGIN = 12
+FOLIO_GAP = 10
+FOLIO_BASELINE = 12.5  # from bottom edge
 OUTPUT = OUT / "Madinah-Mushaf-DigitalKhatt.pdf"
 TAJWEED_OUTPUT = OUT / "Madinah-Mushaf-DigitalKhatt-Tajweed.pdf"
 
@@ -35,7 +41,18 @@ def regular_font():
         return stream.getvalue()
 
 
-def draw_line(font, text, baseline, size, centered=False, direction="rtl", runs=(), palette=None):
+@dataclass
+class ShapedLine:
+    text: str
+    size: float
+    infos: list
+    positions: list
+    colors: dict
+    ascent: float
+    descent: float
+
+
+def shape_line(font, text, size, direction="rtl", runs=(), palette=None):
     buffer = hb.Buffer()
     buffer.add_str(text)
     buffer.direction, buffer.script, buffer.language = direction, "Arab", "ar"
@@ -46,10 +63,47 @@ def draw_line(font, text, baseline, size, centered=False, direction="rtl", runs=
     hb.shape(font, buffer)
     infos, positions = buffer.glyph_infos, buffer.glyph_positions
     colors = glyph_colors(text, infos, runs, palette) if runs else {}
+    # Measure positioned ink, including mark offsets and ornaments. Font-wide
+    # ascender metrics cannot describe the stacked marks on individual lines.
+    top = bottom = 0
+    for info, pos in zip(infos, positions):
+        if info.codepoint == 0:
+            raise ValueError(f"Missing glyph in source line: {text!r}")
+        box = font.get_glyph_extents(info.codepoint)
+        if box and box.width and box.height:
+            ymax = pos.y_offset + box.y_bearing
+            top = max(top, ymax)
+            bottom = min(bottom, ymax + box.height)
+    scale = size / font.face.upem
+    return ShapedLine(text, size, infos, positions, colors, top * scale, -bottom * scale)
+
+
+def page_baselines(lines, folio, opening):
+    """Fit measured lines between the top margin and the printed folio."""
+    steps = [max(MIN_LEADING, upper.descent + lower.ascent + MIN_INK_GAP)
+             for upper, lower in zip(lines, lines[1:])]
+    body_height = lines[0].ascent + sum(steps) + lines[-1].descent
+    body_bottom = PAGE_HEIGHT - FOLIO_BASELINE - folio.ascent - FOLIO_GAP
+    spare = body_bottom - TOP_MARGIN - body_height
+    if spare < 0:
+        raise ValueError(f"Insufficient page height for source line: {lines[0].text!r}")
+    baseline = TOP_MARGIN + lines[0].ascent
+    if opening:
+        baseline += spare / 2
+    else:
+        steps = [step + spare / len(steps) for step in steps]
+    baselines = [baseline]
+    for step in steps:
+        baselines.append(baselines[-1] + step)
+    return baselines
+
+
+def draw_line(font, line, baseline, centered=False):
+    text, size = line.text, line.size
     upem = font.face.upem
-    natural_em = sum(pos.x_advance for pos in positions) / upem
-    if natural_em <= 0 or any(info.codepoint == 0 for info in infos):
-        raise ValueError(f"Unsupported source line: {text!r}")
+    natural_em = sum(pos.x_advance for pos in line.positions) / upem
+    if natural_em <= 0:
+        raise ValueError(f"Source line has no advance: {text!r}")
 
     centered = centered or natural_em < 10 or " " not in text
     if centered:
@@ -57,27 +111,38 @@ def draw_line(font, text, baseline, size, centered=False, direction="rtl", runs=
         width = natural_em * size * stretch
         extra_space = 0
     else:
-        stretch = min(1.0, 12.65 / (natural_em + 0.16))
+        stretch = min(1.0, (TEXT_WIDTH / size - 0.39) / (natural_em + 0.16))
         width = TEXT_WIDTH
         extra_space = (width - natural_em * size * stretch) / text.count(" ")
 
+    # Give Arabic letters and their attached marks more width. Keep the
+    # justified spaces, circular ayah ornaments and printed folios at the
+    # original scale, and center the resulting line on its existing baseline.
+    factors = []
+    for info in line.infos:
+        char = text[info.cluster]
+        fixed = char in " \u06dd" or "\u0660" <= char <= "\u0669"
+        factors.append(1.0 if fixed else WORD_WIDTH_FACTOR)
+    scale_x, scale_y = size * stretch / upem, size / upem
+    width += sum(pos.x_advance * (factor - 1) for pos, factor in
+                 zip(line.positions, factors)) * scale_x
     left = (PAGE_WIDTH - width) / 2
     x = left
-    scale_x, scale_y = size * stretch / upem, size / upem
     # Shaped glyphs are drawn at their precise positions, including marks
     # above/below the baseline. Give extractors the source characters once,
     # separately from these glyph IDs, which also include invisible joiners.
     commands = ["/Span << /ActualText () >> BDC", f"BT /DK {size:.5f} Tf 0 Tr"]
     ink = "0 g"
-    for info, pos in zip(infos, positions):
-        gx = x + pos.x_offset * scale_x
+    for info, pos, factor in zip(line.infos, line.positions, factors):
+        glyph_stretch = stretch * factor
+        gx = x + pos.x_offset * scale_x * factor
         gy = baseline + pos.y_offset * scale_y
-        color = colors.get(info.cluster, "0 g")
+        color = line.colors.get(info.cluster, "0 g")
         if color != ink:
             commands.append(color)
             ink = color
-        commands.append(f"{stretch:.6f} 0 0 1 {gx:.4f} {gy:.4f} Tm <{info.codepoint:04X}> Tj")
-        x += pos.x_advance * scale_x
+        commands.append(f"{glyph_stretch:.6f} 0 0 1 {gx:.4f} {gy:.4f} Tm <{info.codepoint:04X}> Tj")
+        x += pos.x_advance * scale_x * factor
         if pos.x_advance and text[info.cluster] == " ":
             x += extra_space
 
@@ -112,23 +177,22 @@ def build_pdf(pages, destination, tajweed=None):
         for number, lines in enumerate(pages, 1):
             page = document.new_page(width=PAGE_WIDTH, height=PAGE_HEIGHT)
             page.insert_font(fontname="DK", fontbuffer=font_bytes)
-            # Opening pages contain eight source lines. Center them as a block.
-            top = FIRST_BASELINE + (15 - len(lines)) * LEADING / 2
-            contents = []
+            shaped = []
             for index, line in enumerate(lines):
-                from_top = top + index * LEADING
-                heading = bool(SURAH_RE.match(line))
-                if heading:
-                    bookmarks.append([1, line, number, max(0, from_top - FONT_SIZE * 1.4)])
-                size = FONT_SIZE * (1.08 if heading else 1)
-                centered = number <= 2 or heading or line == BASMALA
+                size = FONT_SIZE * (1.08 if SURAH_RE.match(line) else 1)
                 runs = tajweed.pages[number - 1][index] if tajweed is not None else ()
-                contents.append(draw_line(font, line, PAGE_HEIGHT - from_top, size, centered,
-                                          runs=runs, palette=palette))
-            folio = str(number).translate(AR_DIGITS)
+                shaped.append(shape_line(font, line, size, runs=runs, palette=palette))
             # New Madina's standalone digits are drawn for use inside a verse
             # ornament and occupy 0.3 em. This gives the folio 7.5 pt of ink.
-            contents.append(draw_line(font, folio, 12.5, 25, centered=True, direction="ltr"))
+            folio = shape_line(font, str(number).translate(AR_DIGITS), 25, direction="ltr")
+            contents = []
+            for line, from_top in zip(shaped, page_baselines(shaped, folio, number <= 2)):
+                heading = bool(SURAH_RE.match(line.text))
+                if heading:
+                    bookmarks.append([1, line.text, number, max(0, from_top - line.ascent - 2)])
+                centered = number <= 2 or heading or line.text == BASMALA
+                contents.append(draw_line(font, line, PAGE_HEIGHT - from_top, centered))
+            contents.append(draw_line(font, folio, FOLIO_BASELINE, centered=True))
             stream = document.get_new_xref()
             document.update_object(stream, "<<>>")
             document.update_stream(stream, "\n".join(contents).encode("ascii"))

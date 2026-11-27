@@ -1,0 +1,662 @@
+{
+  "application": "KOReader v2026.07.1 Linux x86_64 portable, native CRengine library",
+  "release_sha256": "299aadb28147a25e9432ced1214ea444a4184393b5ae97cf42402c8a61b1a1b0",
+  "test_environment": "WSL Ubuntu, 800 × 1,072 grayscale buffer, one page per screen; no Kobo firmware or panel",
+  "font_sizes_px": [
+    32,
+    52
+  ],
+  "reader_settings": {
+    "dpi": 96,
+    "page_margins_ltrb": [
+      35,
+      30,
+      35,
+      30
+    ],
+    "font_kerning": 3,
+    "block_rendering": "book",
+    "epub_stylesheet": "data/epub.css",
+    "publisher_styles": true,
+    "reader_default": "Noto Naskh Arabic",
+    "fallback_faces": [
+      "Noto Naskh Arabic",
+      "FreeSerif"
+    ],
+    "registered_system_faces": [
+      "Noto Naskh Arabic",
+      "Noto Sans Arabic UI",
+      "Noto Serif",
+      "FreeSerif"
+    ]
+  },
+  "fixtures": {
+    "A": {
+      "epub_sha256": "e3b1b9b579a2cfe85e652d145662bc7d0134f27c955781cf052a53bb5fe6f79f",
+      "embedded_font_sha256": "9daf0806fc7f1b79acdfbd23f3e3ec5c31b6e006329117590e7f239b9a62753b",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 71893,
+          "max_changed_pixels_vs_E_per_page": 113700,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 53361,
+          "max_changed_pixels_vs_E_per_page": 135996,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "B": {
+      "epub_sha256": "b7b83e91dfbcd2d405f6b3ba3a2dfe292339ecc7a89fd38941b69a4ae85790fb",
+      "embedded_font_sha256": "9853e6c1eeba83cfb2303eba5c59a0533906e4d1b47b9cb94798801dc6d78f1c",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 71596,
+          "max_changed_pixels_vs_E_per_page": 113123,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 53092,
+          "max_changed_pixels_vs_E_per_page": 135266,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "B1": {
+      "epub_sha256": "f8bead4a80cbc0f2abec2d5ebe1909846a0b66c37f9bab38c23e080914478092",
+      "embedded_font_sha256": "264a366fb323afe4b64379003ef4e3b7687f8550a26eb8c3640adb9fa9c5ca09",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 71596,
+          "max_changed_pixels_vs_E_per_page": 113123,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 53092,
+          "max_changed_pixels_vs_E_per_page": 135266,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "C": {
+      "epub_sha256": "50c18763d5f371e77335ae01c55fb54c0cc1ac17abcab2f5a2ca61a93fe7a235",
+      "embedded_font_sha256": "b46cbae4d9c08902c2f03feb2ccb6512a793f1151de53b091dabdf865d4d8aee",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 71998,
+          "max_changed_pixels_vs_E_per_page": 113847,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 53429,
+          "max_changed_pixels_vs_E_per_page": 136183,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "D": {
+      "epub_sha256": "64e626b7cf478fcf03f1e9b2bbcb50b8c8024e1c6f38bdd4873d9b7427b19f73",
+      "embedded_font_sha256": "e2a47644762d16bdfb6d33e0d8db8c6ff30beae84150ef5a705316bbd829455c",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 73943,
+          "max_changed_pixels_vs_E_per_page": 108929,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 53343,
+          "max_changed_pixels_vs_E_per_page": 134456,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "E": {
+      "epub_sha256": "e5f357f37e2c9741a9cae0be34abadce2bc2dcbb3a547e3db23c4fbfdccc97b3",
+      "embedded_font_sha256": null,
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {},
+          "without_publisher_fonts": {},
+          "min_changed_pixels_vs_E_per_page": 0,
+          "max_changed_pixels_vs_E_per_page": 0,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {},
+          "without_publisher_fonts": {},
+          "min_changed_pixels_vs_E_per_page": 0,
+          "max_changed_pixels_vs_E_per_page": 0,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "W": {
+      "epub_sha256": "bc88046826715723dcd7e6f36de05fee73b701220c77416fc6a2316a3c736086",
+      "embedded_font_sha256": "b2b3d8db27c0d5646d3b44a1f64d168bd531bfb8902ddc70e9f7c7fe33b31cde",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 75210,
+          "max_changed_pixels_vs_E_per_page": 110551,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 54327,
+          "max_changed_pixels_vs_E_per_page": 135970,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "W-inherited": {
+      "epub_sha256": "0b86f6d7182dc0ac9b4d23dfcb95ebd7d1a163d66e0f3ff1e4419bf8161c74da",
+      "embedded_font_sha256": "b2b3d8db27c0d5646d3b44a1f64d168bd531bfb8902ddc70e9f7c7fe33b31cde",
+      "sizes": {
+        "32": {
+          "pages": 3,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 75210,
+          "max_changed_pixels_vs_E_per_page": 110551,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ],
+            "embedded_on": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3,
+              3
+            ]
+          }
+        },
+        "52": {
+          "pages": 7,
+          "toc": 7,
+          "with_publisher_fonts": {
+            "Sample Face": true
+          },
+          "without_publisher_fonts": {
+            "Sample Face": false
+          },
+          "min_changed_pixels_vs_E_per_page": 54327,
+          "max_changed_pixels_vs_E_per_page": 135970,
+          "disabled_all_pages_pixel_identical_to_E": true,
+          "toc_jump_pages_in_passage_order": {
+            "embedded_off": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ],
+            "embedded_on": [
+              1,
+              2,
+              3,
+              5,
+              5,
+              6,
+              6
+            ]
+          }
+        }
+      }
+    }
+  },
+  "equivalence": {
+    "B vs B1": {
+      "total_changed_pixels_on_all_pages_across_both_sizes": 0
+    },
+    "W vs W-inherited": {
+      "total_changed_pixels_on_all_pages_across_both_sizes": 0
+    },
+    "C vs woff": {
+      "total_changed_pixels_on_all_pages_across_both_sizes": 0
+    },
+    "C vs woff2": {
+      "total_changed_pixels_on_all_pages_across_both_sizes": 0
+    }
+  },
+  "toc_navigation": {
+    "count": 224,
+    "assertion": "Every TOC XPointer opens the same page as character zero of its first verse. CRengine text for that verse equals the source XHTML at that passage.",
+    "mismatches": 0
+  },
+  "wrapper_probes": {
+    "source": "C.epub, static TrueType payload, fontTools flavor=woff / woff2; corresponding package and CSS URLs, CSS format hint and media type updated",
+    "instantiated": {
+      "woff": {
+        "32": {
+          "Sample Face": true
+        },
+        "52": {
+          "Sample Face": true
+        }
+      },
+      "woff2": {
+        "32": {
+          "Sample Face": true
+        },
+        "52": {
+          "Sample Face": true
+        }
+      }
+    }
+  },
+  "production_monochrome": {
+    "epub_sha256": "94f3b48b1d35ec77ffd754802616e52eae5ec023642d56461098fba92f048750",
+    "sizes": {
+      "32": {
+        "pages": 1765,
+        "embedded_family_instances": {
+          "Liquid Mushaf Wide": true
+        },
+        "toc_count": 115
+      },
+      "52": {
+        "pages": 6298,
+        "embedded_family_instances": {
+          "Liquid Mushaf Wide": true
+        },
+        "toc_count": 115
+      }
+    }
+  }
+}

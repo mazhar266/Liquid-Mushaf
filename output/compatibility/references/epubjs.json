@@ -1,0 +1,680 @@
+{
+  "epubjs": "0.3.93",
+  "jszip": "3.10.1",
+  "chromium": "158.0.8127.37",
+  "viewport": {
+    "width": 420,
+    "height": 650
+  },
+  "readerDirection": "rtl",
+  "pageTurns": [
+    1,
+    2,
+    1
+  ],
+  "scrollOffsetsPx": [
+    0,
+    -420,
+    0
+  ],
+  "sourcesSha256": {
+    "A.epub": "e3b1b9b579a2cfe85e652d145662bc7d0134f27c955781cf052a53bb5fe6f79f",
+    "A.kepub.epub": "18174ef5ee3379bdd10023296a48c7c6f5304aa75b007d59a513729c9fcc65fe",
+    "B.epub": "b7b83e91dfbcd2d405f6b3ba3a2dfe292339ecc7a89fd38941b69a4ae85790fb",
+    "B.kepub.epub": "2624deb23240a82c6756d40078a6fd678ba2f6be801be69a4ce01e1d75baddea",
+    "B1.epub": "f8bead4a80cbc0f2abec2d5ebe1909846a0b66c37f9bab38c23e080914478092",
+    "B1.kepub.epub": "0d3487749177227b6358583e05a70be472202bf95636483080bcb226f848ef8b",
+    "C.epub": "50c18763d5f371e77335ae01c55fb54c0cc1ac17abcab2f5a2ca61a93fe7a235",
+    "C.kepub.epub": "1e4ea26de3c3177144ce16720b7443e244be8f8534910977f7285ccef70c4fb5",
+    "D.epub": "64e626b7cf478fcf03f1e9b2bbcb50b8c8024e1c6f38bdd4873d9b7427b19f73",
+    "D.kepub.epub": "48005829750f267b47be760f18bf35c25a19a378ceacacd0bd72b895c6733902",
+    "E.epub": "e5f357f37e2c9741a9cae0be34abadce2bc2dcbb3a547e3db23c4fbfdccc97b3",
+    "E.kepub.epub": "5993239bd9402cbe2df0664591e2a89c2de3a2f091b6481a1adb907e8783db60",
+    "W.epub": "bc88046826715723dcd7e6f36de05fee73b701220c77416fc6a2316a3c736086",
+    "W.kepub.epub": "1aa9cc725278fd5b5a86452185f719b51acb764b3165d29169d798dc1201ff9e",
+    "W-inherited.epub": "0b86f6d7182dc0ac9b4d23dfcb95ebd7d1a163d66e0f3ff1e4419bf8161c74da",
+    "W-inherited.kepub.epub": "5f3f214ee3535d3b834243f7ce401802425c2ec7487e22bf6a146fe4907bbfe3"
+  },
+  "books": {
+    "A.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadina",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadina",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "A.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadina",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadina",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "B.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadinaRegular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadinaRegular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "B.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadinaRegular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "DigitalKhattNewMadinaRegular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "B1.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafCFF1",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafCFF1",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "B1.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafCFF1",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafCFF1",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "C.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafRegular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafRegular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "C.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafRegular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 5,
+          "s012v011": 6,
+          "s018v001": 6,
+          "s041v044": 7
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafRegular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "D.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "AmiriQuran-Regular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "AmiriQuran-Regular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "D.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "AmiriQuran-Regular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "AmiriQuran-Regular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "E.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "TimesNewRomanPSMT",
+            "embedded": false
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "TimesNewRomanPSMT",
+            "embedded": false
+          }
+        ]
+      }
+    ],
+    "E.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "TimesNewRomanPSMT",
+            "embedded": false
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "TimesNewRomanPSMT",
+            "embedded": false
+          }
+        ]
+      }
+    ],
+    "W.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "W.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "W-inherited.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      }
+    ],
+    "W-inherited.kepub.epub": [
+      {
+        "fontPx": 20,
+        "pages": 4,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 1,
+          "s002v284": 2,
+          "s011v041": 3,
+          "s012v011": 3,
+          "s018v001": 3,
+          "s041v044": 4
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      },
+      {
+        "fontPx": 32,
+        "pages": 8,
+        "tocFirstLetterPages": {
+          "s001v001": 1,
+          "s002v001": 2,
+          "s002v284": 3,
+          "s011v041": 6,
+          "s012v011": 6,
+          "s018v001": 7,
+          "s041v044": 8
+        },
+        "painted": [
+          {
+            "postScript": "LiquidMushafWide-Regular",
+            "embedded": true
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 
 Sources:
   - build/madina_pages.json        : 604-page Madinah mushaf text (digitalkhatt.org official text)
-  - data/DigitalKhattNewMadina-VF.ttf : DigitalKhatt New Madina font
+  - data/LiquidMushafWide.ttf          : widened DigitalKhatt New Madina reading font
   - data/New-Madina-OFL.txt           : font copyright and license
   - data/UthmanicHafs_v2-0 data/hafsData_v2-0.json : surah name metadata (KFGQPC)
 
@@ -19,6 +19,8 @@ import json
 import re
 import zipfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import NAMESPACE_URL, uuid5
 
 from tajweed import ink_word_codes, iter_colored_words, load_tajweed, source_digest
 
@@ -28,6 +30,8 @@ DATA = ROOT / "data"
 OUT = ROOT / "output"
 
 FONT_PATH = DATA / "DigitalKhattNewMadina-VF.ttf"
+READING_FONT = DATA / "LiquidMushafWide.ttf"
+WORD_WIDTH_FACTOR = 1.06
 FONT_LICENSE = DATA / "New-Madina-OFL.txt"
 PAGES_JSON = BUILD / "madina_pages.json"
 AYAH_IMAGES = BUILD / "ayah_markers.zip"
@@ -36,7 +40,7 @@ HAFS_JSON = DATA / "UthmanicHafs_v2-0 data" / "hafsData_v2-0.json"
 
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
-FONT_FAMILY = "DigitalKhatt New Madina"
+FONT_FAMILY = "Liquid Mushaf Wide"
 BOOK_TITLE_AR = "ٱلْمُصْحَفُ ٱلشَّرِيف"
 BOOK_TITLE = "Mushaf Al-Madinah — DigitalKhatt Madina"
 LANG = "ar"
@@ -95,7 +99,9 @@ def esc(t):
 def colored_word(word, runs, codes):
     """Keep native colored Unicode for selection, accessibility and reader fallback."""
     if not runs:
-        return esc(word)
+        # Separate shaped words with real, justifiable spaces. Some readers
+        # leave one large margin when a whole Arabic run shares a text node.
+        return f"<span>{esc(word)}</span>"
     parts = []
     cursor = 0
     for left, right, color in runs:
@@ -103,15 +109,19 @@ def colored_word(word, runs, codes):
         parts.append(f'<span class="tj-{color}">{esc(word[left:right])}</span>')
         cursor = right
     parts.append(esc(word[cursor:]))
+    if codes is None:
+        return '<span>' + "".join(parts) + '</span>'
     ink = chr(codes[word, runs])
     return ('<span class="tj-word"><span class="tj-native"><span class="tj-text">' + "".join(parts)
             + f'</span></span><span class="tj-ink" dir="ltr" aria-hidden="true" data-ink="{ink}"></span></span>')
 
 
-def palette_css(tajweed):
+def palette_css(tajweed, paint=True):
     if not tajweed:
         return ""
     rules = "\n".join(f".tj-{name} {{ color: {color}; }}" for name, color in tajweed.palette.items())
+    if not paint:
+        return "\n" + rules + "\n"
     return "\n" + rules + """
 @font-face {
   font-family: "Liquid Quran Tajweed Ink";
@@ -127,7 +137,7 @@ def palette_css(tajweed):
     display: inline-block;
     clip-path: inset(-3em max(-2em, calc(8ch - 16em)) -3em -2em);
   }
-  .tj-text { font-family: "DigitalKhatt New Madina", serif; }
+  .tj-text { font-family: "%(family)s", serif; }
   .tj-ink {
     display: block; position: absolute; inset: 0;
     text-align: left; text-align-last: left;
@@ -136,7 +146,7 @@ def palette_css(tajweed):
   }
   .tj-ink::before { content: attr(data-ink); }
 }
-"""
+""".replace("%(family)s", FONT_FAMILY)
 
 
 def load_ink_font(pages, tajweed, codes):
@@ -144,7 +154,7 @@ def load_ink_font(pages, tajweed, codes):
     metadata = json.loads(INK_FONT.with_suffix(".json").read_text(encoding="utf-8"))
     expected = {"sourceSha256": source_digest(pages),
                 "annotationSha256": source_digest([tajweed.palette, tajweed.pages]),
-                "baseFontSha256": hashlib.sha256(FONT_PATH.read_bytes()).hexdigest(),
+                "baseFontSha256": hashlib.sha256(READING_FONT.read_bytes()).hexdigest(),
                 "inkSha256": hashlib.sha256(font).hexdigest(), "wordCount": len(codes)}
     if any(metadata.get(key) != value for key, value in expected.items()):
         raise ValueError("The tajweed paint font is out of date. Run build/make_tajweed_ink.py.")
@@ -157,7 +167,7 @@ CSS = """
   font-family: "%(family)s";
   font-weight: normal;
   font-style: normal;
-  src: url("../fonts/DigitalKhattNewMadina-VF.ttf") format("truetype");
+  src: url("../fonts/%(filename)s") format("truetype");
 }
 body {
   font-family: "%(family)s", serif;
@@ -174,7 +184,8 @@ body {
 }
 .mushaf {
   font-size: 1.75em;
-  line-height: 1.44;
+  /* Leave room for Quranic marks above and below adjacent lines as the text reflows. */
+  line-height: 2;
 }
 @container reading-column (min-width: 465px) { .mushaf { font-size: 2.5em; } }
 @container reading-column (min-width: 660px) { .mushaf { font-size: 3.5em; } }
@@ -213,7 +224,7 @@ hr.sep { border: 0; border-top: 1px solid #ccc; margin: 2.2em 15%%; }
 @media (prefers-color-scheme: dark) {
   body { color: #eee; background: #17181b; }
 }
-""" % {"family": FONT_FAMILY}
+""" % {"family": FONT_FAMILY, "filename": READING_FONT.name}
 
 # Inline image dimensions use the font's advance and baseline. Kindle can
 # retain these images even when it discards the embedded font during conversion.
@@ -227,6 +238,25 @@ img.ayah-ornament {
   img.ayah-ornament { filter: invert(1); }
 }
 """
+
+
+def reader_css(profile):
+    if profile == "modern":
+        return CSS
+    # Let the reader control size, leading, margins, and theme. Kindle expects
+    # the primary face on body. The Kobo experiment also names it on the text.
+    return f"""
+@font-face {{
+  font-family: "{FONT_FAMILY}";
+  src: url("../fonts/{READING_FONT.name}") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}}
+body {{ font-family: "{FONT_FAMILY}", serif; }}
+.quran-text {{ text-align: justify; text-indent: 0; margin: 0; }}
+.surah-head, .basmala, .title, .cover {{ text-align: center; font-weight: normal; }}
+""" + (f'.quran-text, .surah-head, .basmala, .mushaf span {{ font-family: "{FONT_FAMILY}", serif; }}\n'
+       if profile in ("compatible", "kobo") else "")
 
 # ------------------------------------------------------------------ XHTML parts
 def xhtml_doc(lang_dir, title, body):
@@ -262,11 +292,12 @@ def font_license_markup():
     lines = FONT_LICENSE.read_text(encoding="utf-8").splitlines()
     license_text = esc("\n".join(line.rstrip() for line in lines))
     return ('<details class="font-license" dir="ltr" lang="en">'
-            '<summary>DigitalKhatt New Madina font license</summary>'
+            '<summary>Font license and credits</summary>'
+            '<p>Liquid Mushaf Wide is derived from DigitalKhatt New Madina by Amine Anane and Tarteel Inc.</p>'
             f'<pre style="white-space: pre-wrap">{license_text}</pre></details>')
 
 
-def info_xhtml():
+def info_xhtml(profile="modern"):
     body = """
 <h1 class="title">عن هذا المصحف</h1>
 <p>يعرض هذا الكتاب نصّ مصحف المدينة النبوية بالرسم العثماني بخطّ DigitalKhatt.
@@ -274,6 +305,12 @@ def info_xhtml():
 <hr class="sep"/>
 <p class="credit" dir="ltr" lang="en">Text and typeface from DigitalKhatt. Surah names from the King Fahd Glorious Qur’an Printing Complex.</p>
 <p class="credit" dir="ltr" lang="en">DigitalKhatt New Madina is distributed under the SIL Open Font License, Version 1.1.</p>
+"""
+    if profile != "modern":
+        body += """
+<p>لرؤية الخطّ المضمّن اختر خطّ الناشر أو الخطّ الافتراضي للمستند من إعدادات القراءة.</p>
+<p dir="ltr" lang="en">Select Publisher Font or Document Default in the reader.
+Compare the vowel marks and letterforms with the desktop reference before using this test edition.</p>
 """
     return xhtml_doc("ar", "عن هذا المصحف", body + font_license_markup())
 
@@ -327,14 +364,25 @@ def surah_markup(surah, epub, codes=None):
 
 
 # ----------------------------------------------------------------------- EPUB
-def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
+def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
+               profile="modern", destination=None, kepub=False):
     suffix = "-Tajweed" if tajweed else ""
-    book = OUT / f"Madinah-Mushaf-DigitalKhatt{suffix}.epub"
+    if destination is not None:
+        book = destination
+    elif profile == "modern":
+        book = OUT / f"Madinah-Mushaf-DigitalKhatt{suffix}.epub"
+    else:
+        book = OUT / "compatibility" / profile / f"Liquid-Mushaf-{profile}{suffix}.epub"
+    book.parent.mkdir(parents=True, exist_ok=True)
     uid = ("urn:uuid:7e500d27-f500-4562-a324-c64e08f4f29b" if tajweed
            else "urn:uuid:8f2b1c66-9c3a-4c2e-9a44-83158e11d479")
     title = f"{BOOK_TITLE_AR} — Mushaf Al-Madinah"
     if tajweed:
         title += " — التجويد الملوّن (Tajweed)"
+    if profile != "modern":
+        label = f"{profile.title()} {'KEPUB' if kepub else 'EPUB'}"
+        title += f" — {label}"
+        uid = uuid5(NAMESPACE_URL, f"https://github.com/mazhar266/Liquid-Mushaf/{label}/{suffix or 'mono'}").urn
 
     manifest, spine, nav_ol, ncx_pts = [], [], [], []
     page_links = []
@@ -342,8 +390,8 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
     manifest.append('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>')
     manifest.append('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>')
     manifest.append('<item id="css" href="css/style.css" media-type="text/css"/>')
-    manifest.append(f'<item id="font" href="fonts/{FONT_PATH.name}" media-type="font/ttf"/>')
-    if tajweed:
+    manifest.append(f'<item id="font" href="fonts/{READING_FONT.name}" media-type="font/ttf"/>')
+    if ink_font is not None:
         manifest.append('<item id="tajweed-ink" href="fonts/tajweed_ink.ttf" media-type="font/ttf"/>')
     manifest.append(f'<item id="font-license" href="licenses/{FONT_LICENSE.name}" media-type="text/plain" fallback="info"/>')
     manifest.append('<item id="coverpage" href="text/cover.xhtml" media-type="application/xhtml+xml"/>')
@@ -383,7 +431,7 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
     <dc:publisher>Liquid Quran</dc:publisher>
     <dc:description>مصحف المدينة النبوية بالرسم العثماني بخطّ DigitalKhatt New Madina.</dc:description>
     <dc:source>DigitalKhatt New Madinah Mushaf</dc:source>
-    <meta property="dcterms:modified">2026-11-26T00:00:00Z</meta>
+    <meta property="dcterms:modified">{"2026-11-26" if profile == "modern" else "2026-11-27"}T00:00:00Z</meta>
     <meta name="cover" content="cover-image"/>
   </metadata>
   <manifest>
@@ -448,12 +496,12 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
         "OEBPS/content.opf": opf,
         "OEBPS/nav.xhtml": nav,
         "OEBPS/toc.ncx": ncx,
-        "OEBPS/css/style.css": CSS + EPUB_MARKER_CSS + palette_css(tajweed),
+        "OEBPS/css/style.css": reader_css(profile) + EPUB_MARKER_CSS + palette_css(tajweed, ink_font is not None),
         "OEBPS/text/cover.xhtml": cover_xhtml(tajweed),
-        "OEBPS/text/info.xhtml": info_xhtml(),
+        "OEBPS/text/info.xhtml": info_xhtml(profile),
     }
     files.update(chapters)
-    if tajweed:
+    if ink_font is not None:
         files["OEBPS/fonts/tajweed_ink.ttf"] = ink_font
     files.update({f"OEBPS/images/ayah/{name}": png for name, png in ayah_images.items()})
 
@@ -461,7 +509,7 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
         zf.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip", zipfile.ZIP_STORED)
         for name, content in files.items():
             zf.writestr(name, content, zipfile.ZIP_DEFLATED)
-        zf.write(FONT_PATH, f"OEBPS/fonts/{FONT_PATH.name}", zipfile.ZIP_DEFLATED)
+        zf.write(READING_FONT, f"OEBPS/fonts/{READING_FONT.name}", zipfile.ZIP_DEFLATED)
         zf.write(FONT_LICENSE, f"OEBPS/licenses/{FONT_LICENSE.name}", zipfile.ZIP_DEFLATED)
         cover_png = BUILD / "cover.png"
         if cover_png.exists():
@@ -472,8 +520,8 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None):
 
 # ----------------------------------------------------------------- single HTML
 def build_standalone_html(surahs, tajweed=None, codes=None, ink_font=None):
-    b64 = base64.b64encode(FONT_PATH.read_bytes()).decode()
-    css = CSS.replace(f'url("../fonts/{FONT_PATH.name}")', f'url("data:font/ttf;base64,{b64}")')
+    b64 = base64.b64encode(READING_FONT.read_bytes()).decode()
+    css = CSS.replace(f'url("../fonts/{READING_FONT.name}")', f'url("data:font/ttf;base64,{b64}")')
     css += "\n@page { margin: 1cm; }\n"
     css += palette_css(tajweed)
     if tajweed:
@@ -509,17 +557,38 @@ def build_standalone_html(surahs, tajweed=None, codes=None, ink_font=None):
 def main():
     parser = argparse.ArgumentParser(description="Build the reflowable Madinah Mushaf.")
     parser.add_argument("--tajweed", action="store_true", help="build the separate DigitalKhatt tajweed color edition")
+    parser.add_argument("--profile", choices=("modern", "compatible", "kobo", "kindle", "test"), default="modern",
+                        help="modern builds the release; other profiles write local compatibility editions")
+    parser.add_argument("--kepubify", type=Path, help="kepubify executable for the kobo and test profiles")
     args = parser.parse_args()
+    if args.kepubify and args.profile not in ("kobo", "test"):
+        parser.error("--kepubify applies to the kobo and test profiles")
+    if args.profile == "test":
+        if args.tajweed:
+            parser.error("the controlled font suite uses identical monochrome text in every test")
+        from make_compatibility_tests import build_suite
+        build_suite(kepubify=args.kepubify)
+        return
     OUT.mkdir(exist_ok=True)
     pages = load_pages()
     meta = load_surah_meta()
     tajweed = load_tajweed(pages) if args.tajweed else None
-    codes = ink_word_codes(pages, tajweed) if tajweed else None
-    ink_font = load_ink_font(pages, tajweed, codes) if tajweed else None
+    codes = ink_word_codes(pages, tajweed) if tajweed and args.profile == "modern" else None
+    ink_font = load_ink_font(pages, tajweed, codes) if codes else None
     surahs = split_surahs(pages, tajweed)
     print(f"pages: {len(pages)}, surahs: {len(surahs)}")
-    build_epub(surahs, meta, tajweed, codes, ink_font)
-    build_standalone_html(surahs, tajweed, codes, ink_font)
+    if args.profile == "modern":
+        build_epub(surahs, meta, tajweed, codes, ink_font)
+        build_standalone_html(surahs, tajweed, codes, ink_font)
+        return
+
+    book = build_epub(surahs, meta, tajweed, profile=args.profile)
+    if args.profile == "kobo":
+        from kobo_convert import convert_kepub
+        with TemporaryDirectory() as staging:
+            source = Path(staging) / book.name
+            build_epub(surahs, meta, tajweed, profile="kobo", destination=source, kepub=True)
+            convert_kepub(source, book.with_suffix(".kepub.epub"), executable=args.kepubify)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,10 @@
 *.md text eol=lf
 *.py text eol=lf
 
-# Preserve the original line endings in the upstream dataset notes.
+# Keep upstream notices byte-identical to the copies inside the EPUBs.
 data/**/read.me -text
+data/New-Madina-OFL.txt -text
+data/compatibility/Amiri-OFL.txt -text
 
 # Fonts, publications, images, and packaged tools
 *.otf  binary

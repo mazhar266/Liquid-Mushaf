@@ -17,17 +17,23 @@ Dawra-e-Hadith from Qawmi Madrasa, Bangladesh
 
 ## Reading and resizing
 
-Open the EPUB in a reader that supports embedded fonts. If the reader offers a font choice, select the publisher’s font to see DigitalKhatt. For a browser preview, download the standalone HTML and open it locally. Both editions include the font and can be read offline.
+Both editions use DigitalKhatt letterforms widened by 6% horizontally. The vowel marks widen with the letters, and the ayah ornaments retain their original proportions. In your EPUB reader, select the publisher’s font to see this setting. For an offline browser preview, download and open the standalone HTML.
 
 In both reflowable editions, each ayah follows the previous ornament in a continuous, justified paragraph. Line breaks adjust to the reader’s font size and screen width. Both EPUBs link to all 604 original page starts. [Monochrome reflow preview near the start of Madinah page 3](build/preview-page-003.png)
 
 In Kindle Previewer, open the **KPF** and select **Kindle E-reader → Publisher Font**. This preconverted book includes DigitalKhatt and lets you change the text size. Importing the EPUB directly in the Windows Store version of Previewer 4.0.4 can silently drop the font if its font validator fails to load. The EPUB’s numbered ornaments stay together even when a reader substitutes a font.
 
+The EPUB and HTML request a line height of twice the text size. Kindle applies its own body line spacing during conversion. On a Kindle, use the reader’s line-spacing setting for a wider gap. [Amazon’s reflowable text guidelines](https://kdp.amazon.com/en_US/help/topic/GH4DRT75GWWAGBTU)
+
 For a Kindle device, send the EPUB for adjustable text or the PDF for the original page and line breaks. When sending the PDF, keep its original layout and use page zoom.
+
+Both PDFs use 5 × 9¾ inch pages. The space between printed lines is measured from the actual letters, dots, and vowel marks, leaving at least 4 points of clear space even where marks stack. [Compare the spacing in Al-Hashr on page 546](build/preview-line-spacing-546.png)
 
 For tajweed in Kindle Previewer, choose the **Tablet** profile to see the colors. A monochrome Kindle displays gray levels. The PDF preserves DigitalKhatt’s original palette and individual colored vowel marks at any zoom level.
 
 ## Build and validate
+
+For Kobo font selection, start with the small controlled books and desktop references. The compatibility guide lists the Clara Colour procedure, device matrix, and separate Kobo and Kindle build commands. [E-reader compatibility](docs/EREADER_COMPATIBILITY.md) · [Test books](output/compatibility/tests) · [Reference renderings](output/compatibility/references)
 
 From the repository root, run the builder with Python 3. It uses only the standard library and writes the EPUB and HTML to `output/`.
 
@@ -45,7 +51,7 @@ python build/make_kindle_preview.py --tajweed
 python build/make_print_pdf.py --tajweed
 ```
 
-To produce the KPF, install Kindle Previewer 4 on Windows and run `py -3 build/make_kindle_preview.py`. The script uses a temporary copy of the installed converter and its bundled runtime (about 1 GB of temporary space). It checks that the converted book contains the original DigitalKhatt font before replacing the published KPF.
+To produce the KPF, install Kindle Previewer 4 on Windows and run `py -3 build/make_kindle_preview.py`. The script uses a temporary copy of the installed converter and its bundled runtime (about 1 GB of temporary space). It verifies the widened publisher font and the source EPUB before replacing the published KPF.
 
 To rebuild the print-style PDF, install the optional Python packages and run its builder.
 
@@ -67,7 +73,8 @@ To check typography, open the rebuilt EPUB in your target reader, increase the f
 | Path | Role |
 | --- | --- |
 | `build/madina_pages.json` | DigitalKhatt’s New Madinah text, grouped by source page and line. |
-| `data/DigitalKhattNewMadina-VF.ttf` | Portable OpenType font embedded in both editions. |
+| `data/DigitalKhattNewMadina-VF.ttf` | Upstream typeface used to generate the reading font, ayah ornaments and print PDFs. |
+| `data/LiquidMushafWide.ttf` | Widened reading font embedded in the EPUB, Kindle and HTML editions. |
 | `build/ayah_markers.zip` | DigitalKhatt's 286 numbered ayah ornaments, reused throughout the EPUB. |
 | `data/UthmanicHafs_v2-0 data/hafsData_v2-0.json` | KFGQPC Hafs metadata used for Arabic and English surah names. |
 | `build/cover.png` | Cover image packaged in the EPUB. Regenerating it with `build/make_cover.py` requires Pillow with libraqm support. |
@@ -88,8 +95,8 @@ To download the original `tajweed_data.json`, open the [DigitalKhatt reader in d
 
 ## Font attribution
 
-The EPUB and HTML embed the unmodified DigitalKhatt New Madina TTF from the `fonts-v0.1.0` release. The font credits Amine Anane and Tarteel Inc. and is distributed under the SIL Open Font License 1.1. [Upstream release](https://github.com/DigitalKhatt/typesetting/releases/tag/fonts-v0.1.0) · [Bundled license](data/New-Madina-OFL.txt)
+Liquid Mushaf Wide is derived from the regular weight of DigitalKhatt New Madina, from the `fonts-v0.1.0` release. The font credits Amine Anane and Tarteel Inc. and is distributed under the SIL Open Font License 1.1. [Upstream release](https://github.com/DigitalKhatt/typesetting/releases/tag/fonts-v0.1.0) · [Bundled license](data/New-Madina-OFL.txt)
 
-Liquid Quran Tajweed Ink is derived from that font under the same license. It supplies the colored word outlines used in the tajweed EPUB and HTML.
+The PDF builder applies the shared width setting as it positions the original glyphs. To regenerate the reflowable fonts, install `fonttools` and `uharfbuzz`, run `python build/make_wide_font.py`, then run `python build/make_tajweed_ink.py`. Liquid Quran Tajweed Ink uses the widened outlines and the same license.
 
 The optional cover script uses the earlier `data/digitalkhatt.otf`. That font carries a separate AGPL v3-or-later license with a document-embedding exception.

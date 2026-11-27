@@ -10,9 +10,8 @@ from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.fontBuilder import FontBuilder
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
-from fontTools.varLib.instancer import instantiateVariableFont
 
-from make_epub import BUILD, FONT_PATH, load_pages
+from make_epub import BUILD, READING_FONT, load_pages
 from tajweed import glyph_colors, ink_word_codes, load_tajweed, source_digest
 
 
@@ -62,12 +61,12 @@ def composite(parts, outlines):
 
 
 def build_font(path, word_codes, palette):
-    shaper = hb.Font(hb.Face(FONT_PATH.read_bytes()))
+    shaper = hb.Font(hb.Face(READING_FONT.read_bytes()))
     hb.ot_font_set_funcs(shaper)
-    with TTFont(FONT_PATH, recalcTimestamp=False) as font:
-        instantiateVariableFont(font, {"wght": 400}, inplace=True)
+    with TTFont(READING_FONT, recalcTimestamp=False) as font:
         for tag in ("GDEF", "GSUB", "GPOS", "STAT"):
-            del font[tag]
+            if tag in font:
+                del font[tag]
         outlines, metrics = font["glyf"], font["hmtx"].metrics
         original = font.getGlyphOrder()[:]
         order = list(original)
@@ -131,7 +130,7 @@ def main():
         metadata = {
             "sourceSha256": source_digest(pages),
             "annotationSha256": source_digest([tajweed.palette, tajweed.pages]),
-            "baseFontSha256": hashlib.sha256(FONT_PATH.read_bytes()).hexdigest(),
+            "baseFontSha256": hashlib.sha256(READING_FONT.read_bytes()).hexdigest(),
             "inkSha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "wordCount": len(words),
         }

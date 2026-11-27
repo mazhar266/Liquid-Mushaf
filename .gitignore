@@ -16,6 +16,13 @@ __pycache__/
 !/output/Madinah-Mushaf-DigitalKhatt-Tajweed.pdf
 !/output/Mushaf-Tajweed.html
 
+# Ship the small device-test books and visual references. Full profile builds
+# can be regenerated locally alongside them.
+!/output/compatibility/
+/output/compatibility/*
+!/output/compatibility/tests/
+!/output/compatibility/references/
+
 # Desktop metadata
 .DS_Store
 Thumbs.db

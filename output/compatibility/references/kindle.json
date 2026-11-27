@@ -1,0 +1,72 @@
+{
+  "A": {
+    "testEpubSha256": "e3b1b9b579a2cfe85e652d145662bc7d0134f27c955781cf052a53bb5fe6f79f",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "9daf0806fc7f1b79acdfbd23f3e3ec5c31b6e006329117590e7f239b9a62753b"
+    ]
+  },
+  "B": {
+    "testEpubSha256": "b7b83e91dfbcd2d405f6b3ba3a2dfe292339ecc7a89fd38941b69a4ae85790fb",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "9853e6c1eeba83cfb2303eba5c59a0533906e4d1b47b9cb94798801dc6d78f1c"
+    ]
+  },
+  "B1": {
+    "testEpubSha256": "f8bead4a80cbc0f2abec2d5ebe1909846a0b66c37f9bab38c23e080914478092",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "264a366fb323afe4b64379003ef4e3b7687f8550a26eb8c3640adb9fa9c5ca09"
+    ]
+  },
+  "C": {
+    "testEpubSha256": "50c18763d5f371e77335ae01c55fb54c0cc1ac17abcab2f5a2ca61a93fe7a235",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "b46cbae4d9c08902c2f03feb2ccb6512a793f1151de53b091dabdf865d4d8aee"
+    ]
+  },
+  "D": {
+    "testEpubSha256": "64e626b7cf478fcf03f1e9b2bbcb50b8c8024e1c6f38bdd4873d9b7427b19f73",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "e2a47644762d16bdfb6d33e0d8db8c6ff30beae84150ef5a705316bbd829455c"
+    ]
+  },
+  "E": {
+    "testEpubSha256": "e5f357f37e2c9741a9cae0be34abadce2bc2dcbb3a547e3db23c4fbfdccc97b3",
+    "linkedFontCount": 0,
+    "exactTestFontLinked": null,
+    "documentMentionsCssFamily": false,
+    "convertedFontSha256": []
+  },
+  "W": {
+    "testEpubSha256": "bc88046826715723dcd7e6f36de05fee73b701220c77416fc6a2316a3c736086",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "b2b3d8db27c0d5646d3b44a1f64d168bd531bfb8902ddc70e9f7c7fe33b31cde"
+    ]
+  },
+  "W-inherited": {
+    "testEpubSha256": "0b86f6d7182dc0ac9b4d23dfcb95ebd7d1a163d66e0f3ff1e4419bf8161c74da",
+    "linkedFontCount": 1,
+    "exactTestFontLinked": true,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": [
+      "b2b3d8db27c0d5646d3b44a1f64d168bd531bfb8902ddc70e9f7c7fe33b31cde"
+    ]
+  }
+}

@@ -1,0 +1,521 @@
+{
+  "engine": "Chromium",
+  "version": "158.0.8127.37",
+  "platform": "Windows",
+  "viewportWidth": 720,
+  "deviceScaleFactor": 1,
+  "books": {
+    "A.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadina",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadina",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "A.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadina",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadina",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "B.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadinaRegular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadinaRegular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "B.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadinaRegular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "DigitalKhatt New Madina",
+              "postScriptName": "DigitalKhattNewMadinaRegular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "B1.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf CFF1",
+              "postScriptName": "LiquidMushafCFF1",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf CFF1",
+              "postScriptName": "LiquidMushafCFF1",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "B1.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf CFF1",
+              "postScriptName": "LiquidMushafCFF1",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf CFF1",
+              "postScriptName": "LiquidMushafCFF1",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "C.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Regular",
+              "postScriptName": "LiquidMushafRegular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Regular",
+              "postScriptName": "LiquidMushafRegular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "C.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 18,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Regular",
+              "postScriptName": "LiquidMushafRegular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Regular",
+              "postScriptName": "LiquidMushafRegular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "D.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Amiri Quran",
+              "postScriptName": "AmiriQuran-Regular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 30,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Amiri Quran",
+              "postScriptName": "AmiriQuran-Regular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "D.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Amiri Quran",
+              "postScriptName": "AmiriQuran-Regular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 30,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Amiri Quran",
+              "postScriptName": "AmiriQuran-Regular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "E.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Times New Roman",
+              "postScriptName": "TimesNewRomanPSMT",
+              "embedded": false
+            }
+          ]
+        },
+        {
+          "lines": 28,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Times New Roman",
+              "postScriptName": "TimesNewRomanPSMT",
+              "embedded": false
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "E.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Times New Roman",
+              "postScriptName": "TimesNewRomanPSMT",
+              "embedded": false
+            }
+          ]
+        },
+        {
+          "lines": 28,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Times New Roman",
+              "postScriptName": "TimesNewRomanPSMT",
+              "embedded": false
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "W.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "W.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "W-inherited.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    },
+    "W-inherited.kepub.epub": {
+      "sizes": [
+        {
+          "lines": 19,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 22,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        },
+        {
+          "lines": 27,
+          "width": 720,
+          "direction": "rtl",
+          "versePx": 34,
+          "paintedFonts": [
+            {
+              "family": "Liquid Mushaf Wide",
+              "postScriptName": "LiquidMushafWide-Regular",
+              "embedded": true
+            }
+          ]
+        }
+      ],
+      "browserWarnings": [],
+      "errors": []
+    }
+  }
+}

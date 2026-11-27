@@ -1,0 +1,16 @@
+{
+  "C-woff": {
+    "testEpubSha256": "ea2835e6cd69c7f7939c3443468a1f2ce91ed495b0cbe380185cb28554e80b97",
+    "linkedFontCount": 0,
+    "exactTestFontLinked": false,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": []
+  },
+  "C-woff2": {
+    "testEpubSha256": "02a707da740d06d24e9dbe3f2448f7889880dd8fdd16a4f6f773be6ce7cdfbb0",
+    "linkedFontCount": 0,
+    "exactTestFontLinked": false,
+    "documentMentionsCssFamily": true,
+    "convertedFontSha256": []
+  }
+}
