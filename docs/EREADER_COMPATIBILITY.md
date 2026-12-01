@@ -63,11 +63,11 @@ Neither Kobo nor Amazon publishes a per-model OpenType table conformance matrix.
 
 ## Hardware matrix
 
-Status refers to **correct rendering of this Mushaf on that hardware**. The Clara Colour observation is physical evidence of the reported symptom, not a pass of the controlled suite. Desktop, emulator and vendor documentation cannot confer a “Physically verified” status on any row.
+The table records hardware results for the editions and features tested.
 
 | Device families | Mushaf status | Evidence / test priority |
 | --- | --- | --- |
-| Kobo Clara Colour | Unverified | Physical fallback symptom reported. First paired W/E candidate on both engines. |
+| Kobo Clara Colour | Owner verified the monochrome KEPUB pagination fix | Native line height on the verse spans resolved the reported clipping. The earlier font fallback observation is a separate investigation. |
 | Kobo Clara BW, Clara 2E, Clara HD | Unverified | Compare exact firmware, not just display size or family name. |
 | Kobo Libra Colour, Libra 2, Libra H2O | Unverified | Check RTL next/previous using buttons as well as touch. |
 | Kobo Sage, Forma, Nia, Elipsa and Elipsa 2E | Unverified | Check portrait/landscape, spacing and reopening the book. |
@@ -88,7 +88,7 @@ Run these commands from the repository root with Python 3 (`py -3` on Windows). 
 | --- | --- |
 | `python build/make_epub.py --profile modern` | Existing release EPUB and standalone HTML in `output/`. Default when the profile is omitted. Retains 6% wider letters, original CSS and optional COLR paint. |
 | `python build/make_epub.py --profile compatible` | Full static wide EPUB with simple CSS, an explicit Arabic paragraph font, user-adjustable sizing and native color spans. |
-| `python build/make_epub.py --profile kobo` | Full monochrome EPUB and KEPUB based on sample C, with the regular static TrueType font, sample stylesheet, and Unicode ayah ornaments. The two formats have distinct library IDs. `--tajweed` builds the wide-font color edition. |
+| `python build/make_epub.py --profile kobo` | Final monochrome EPUB and KEPUB with sample C’s regular static TrueType font, native line height on the verse spans, and Unicode ayah ornaments. The two formats have distinct library IDs. `--tajweed` builds the wide-font color edition. |
 | `python build/make_epub.py --profile kindle` | Full EPUB for local Kindle conversion. Sets the main font on body and leaves body size, leading, theme and margins to the reader. |
 | `python build/make_epub.py --profile test` | All sixteen short diagnostic books under `output/compatibility/tests/`. |
 

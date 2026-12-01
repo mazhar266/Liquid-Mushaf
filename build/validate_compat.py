@@ -37,7 +37,7 @@ MARKER = re.compile(r"۝([٠-٩]+)")
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 DC = "{http://purl.org/dc/elements/1.1/}"
 SOURCE_DIGEST = "f430ae988980380e7c605444c5de627c50007da0c6169e42791b1715681069fb"
-KOBO_C_CSS_SHA256 = "afe4b91a295b6a407adc69070f83c80569e3d3f4e6c3831307cfc8948ccbd2d7"
+KOBO_NATIVE_LINES_CSS_SHA256 = "b27074e6fd2202f074292eafe6945df9110d64029623e3fcac8b56f7e15ba704"
 URL = re.compile(r"""url\(\s*(?:"([^"]+)"|'([^']+)'|([^)'"]+))\s*\)""", re.I)
 FONT_MIME = {".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2"}
 
@@ -255,9 +255,9 @@ def check_full(path, chapters, profile, colored):
         if kobo_static:
             require(hashlib.sha256(z.read(font_path)).hexdigest() == KOBO_FONT_SHA256,
                     "Kobo reading font differs from sample C")
-            css = z.read("OEBPS/css/style.css").replace(f"../fonts/{face.name}".encode(), b"../fonts/sample.ttf")
-            require(hashlib.sha256(css).hexdigest() == KOBO_C_CSS_SHA256,
-                    "Kobo reading stylesheet differs from sample C")
+            css = z.read("OEBPS/css/style.css")
+            require(hashlib.sha256(css).hexdigest() == KOBO_NATIVE_LINES_CSS_SHA256,
+                    "Kobo reading stylesheet differs from the Clara Colour Native Lines edition")
             require(not any(p.startswith("OEBPS/images/ayah/") for p in resources), "Kobo uses native ornaments")
         books = [p for p in spine if re.fullmatch(r"s\d{3}\.xhtml", PurePosixPath(p).name)]
         require([PurePosixPath(p).stem for p in books] == [f"s{i:03}" for i in range(1, 115)], "Incomplete surah spine")

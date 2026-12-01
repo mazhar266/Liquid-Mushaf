@@ -431,8 +431,12 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
     font_bytes = reading_font.read_bytes()
     if kobo_static and hashlib.sha256(font_bytes).hexdigest() != KOBO_FONT_SHA256:
         raise ValueError(f"{reading_font.name} differs from the Kobo C reference font")
-    css = (sample_font_css(reading_font.name) if kobo_static else
-           reader_css(profile) + EPUB_MARKER_CSS + palette_css(tajweed, ink_font is not None))
+    if kobo_static:
+        css = sample_font_css(reading_font.name)
+        # Kobo can override paragraph spacing. Let the verse spans use the font's native leading.
+        css += "\n.quran-text .ayah, .quran-text .koboSpan { line-height: normal; }\n"
+    else:
+        css = reader_css(profile) + EPUB_MARKER_CSS + palette_css(tajweed, ink_font is not None)
     book.parent.mkdir(parents=True, exist_ok=True)
     uid = ("urn:uuid:7e500d27-f500-4562-a324-c64e08f4f29b" if tajweed
            else "urn:uuid:8f2b1c66-9c3a-4c2e-9a44-83158e11d479")
@@ -487,9 +491,9 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
             label = str(page).translate(AR_DIGITS)
             page_links.append(f'<li><a href="{fname}#page-{page}">{label}</a></li>')
 
-    modified = "2026-11-26" if profile == "modern" else "2026-11-27"
+    modified = "2026-11-26T00:00:00Z" if profile == "modern" else "2026-11-27T00:00:00Z"
     if kobo_static:
-        modified = "2026-12-01"
+        modified = "2026-12-01T20:59:09Z"
     opf = f"""<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="{LANG}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -499,7 +503,7 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
     <dc:publisher>Liquid Quran</dc:publisher>
     <dc:description>مصحف المدينة النبوية بالرسم العثماني بخطّ DigitalKhatt New Madina.</dc:description>
     <dc:source>DigitalKhatt New Madinah Mushaf</dc:source>
-    <meta property="dcterms:modified">{modified}T00:00:00Z</meta>
+    <meta property="dcterms:modified">{modified}</meta>
     <meta name="cover" content="cover-image"/>
   </metadata>
   <manifest>

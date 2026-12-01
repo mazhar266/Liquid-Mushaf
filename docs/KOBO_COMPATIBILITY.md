@@ -1,6 +1,6 @@
 # Kobo and KOReader font compatibility
 
-The Kobo photo shows sample C’s al-Fātiḥah and the title **Liquid Mushaf C — New Madina static TTF (EPUB)**. The owner reported fast rendering. The title identifies the EPUB package metadata. The filename used on the Kobo and the firmware are unconfirmed. The full monochrome Kobo books use the same static font, reading CSS, right-to-left flow, and Unicode ayah ornaments. The build pins the font SHA-256 and the validator checks the stylesheet against sample C, allowing for the packaged font filename. [Reference EPUB](../output/compatibility/tests/C.epub) · [Full EPUB](../output/compatibility/kobo/Liquid-Mushaf-kobo.epub) · [Full KEPUB](../output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub)
+The Kobo photo shows sample C’s al-Fātiḥah and the title **Liquid Mushaf C — New Madina static TTF (EPUB)**. The owner reported fast rendering. The title identifies the EPUB package metadata. The filename used on the Kobo and the firmware are unconfirmed. The final monochrome Kobo books use sample C’s static font, right-to-left flow, and Unicode ayah ornaments. After seeing partial lines at the bottom of Al-Baqarah, the owner confirmed the Native Lines KEPUB worked on their Clara Colour. Its stylesheet applies `line-height: normal` to the ayah and Kobo spans. The validator pins this tested stylesheet and font by SHA-256. [Reference EPUB](../output/compatibility/tests/C.epub) · [Full EPUB](../output/compatibility/kobo/Liquid-Mushaf-kobo.epub) · [Full KEPUB](../output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub)
 
 The owner saw what appeared to be Noto Sans Arabic in Liquid Mushaf and in other Qur’ans on a physical Kobo Clara Colour. The firmware, book hash, reader route and selected font settings for that observation are unknown. The current monochrome release already uses a static TrueType body font. Its variable ancestor alone cannot explain the reported substitution. Start with **W** (the production font) and **E** (no embedded font), using both file routes on the same firmware. [Investigation](EREADER_COMPATIBILITY.md) · [Font audit](FONT_AUDIT.md) · [Test books](../output/compatibility/tests/)
 
@@ -19,11 +19,11 @@ Kobo documents support for TTF, OTF and WOFF 1 on its reading platforms, HTML `d
 
 ## Kobo hardware matrix
 
-The status is for **the supplied Mushaf candidates**. The earlier Clara Colour symptom is a physical observation. Neither controlled sideload route has been verified on that unit. The US retail catalog lists Clara BW, Clara Colour, Libra Colour and Elipsa 2E. Stock and retail range can vary by country. [Kobo model numbers](https://help.kobo.com/hc/en-us/articles/360019127133-Supported-eReader-models) · [Kobo US e-readers](https://ereader.kobo.com/en-us/collections/ereaders)
+The table records device observations for specific editions. The US retail catalog lists Clara BW, Clara Colour, Libra Colour and Elipsa 2E. Stock and retail range can vary by country. [Kobo model numbers](https://help.kobo.com/hc/en-us/articles/360019127133-Supported-eReader-models) · [Kobo US e-readers](https://ereader.kobo.com/en-us/collections/ereaders)
 
 | Kobo model | Model number | Candidate status |
 | --- | --- | --- |
-| Clara Colour | N367 | Unverified. Prior physical report of apparent fallback. |
+| Clara Colour | N367 | Owner confirmed the monochrome Native Lines KEPUB resolved the reported clipping. Exact firmware version unrecorded. |
 | Clara BW | N365, N365B, P365 | Unverified |
 | Clara 2E | N506 | Unverified |
 | Clara HD | N249 | Unverified |
