@@ -15,6 +15,8 @@ import zipfile
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
+from make_epub import KOBO_FONT_SHA256, KOBO_READING_FONT
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -23,7 +25,7 @@ FONTS = {
     "A": DATA / "DigitalKhattNewMadina-VF.ttf",
     "B": DATA / "compatibility/madina.otf",
     "B1": DATA / "compatibility/LiquidMushafCFF1.otf",
-    "C": DATA / "compatibility/LiquidMushafRegular.ttf",
+    "C": KOBO_READING_FONT,
     "D": DATA / "compatibility/AmiriQuran.ttf",
     "E": None,
     "W": DATA / "LiquidMushafWide.ttf",
@@ -35,6 +37,7 @@ MARKER = re.compile(r"۝([٠-٩]+)")
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 DC = "{http://purl.org/dc/elements/1.1/}"
 SOURCE_DIGEST = "f430ae988980380e7c605444c5de627c50007da0c6169e42791b1715681069fb"
+KOBO_C_CSS_SHA256 = "afe4b91a295b6a407adc69070f83c80569e3d3f4e6c3831307cfc8948ccbd2d7"
 URL = re.compile(r"""url\(\s*(?:"([^"]+)"|'([^']+)'|([^)'"]+))\s*\)""", re.I)
 FONT_MIME = {".ttf": "font/ttf", ".otf": "font/otf", ".woff": "font/woff", ".woff2": "font/woff2"}
 
@@ -237,14 +240,25 @@ def rendered_colors(node, palette, inherited=0):
     return b"".join(values)
 
 
-def check_full(path, chapters, modern, colored):
+def check_full(path, chapters, profile, colored):
+    modern = profile == "modern"
+    kobo_static = profile == "kobo" and not colored
     with zipfile.ZipFile(path) as z:
         _, resources, spine, fonts = package(z)
-        expected = {"OEBPS/fonts/LiquidMushafWide.ttf": FONTS["W"]}
+        face = KOBO_READING_FONT if kobo_static else FONTS["W"]
+        font_path = f"OEBPS/fonts/{face.name}"
+        expected = {font_path: face}
         if modern and colored:
             expected["OEBPS/fonts/tajweed_ink.ttf"] = ROOT / "build/tajweed_ink.ttf"
         require(fonts == expected.keys() and all(z.read(k) == v.read_bytes() for k, v in expected.items()),
                 "Wrong full-edition reading or color font")
+        if kobo_static:
+            require(hashlib.sha256(z.read(font_path)).hexdigest() == KOBO_FONT_SHA256,
+                    "Kobo reading font differs from sample C")
+            css = z.read("OEBPS/css/style.css").replace(f"../fonts/{face.name}".encode(), b"../fonts/sample.ttf")
+            require(hashlib.sha256(css).hexdigest() == KOBO_C_CSS_SHA256,
+                    "Kobo reading stylesheet differs from sample C")
+            require(not any(p.startswith("OEBPS/images/ayah/") for p in resources), "Kobo uses native ornaments")
         books = [p for p in spine if re.fullmatch(r"s\d{3}\.xhtml", PurePosixPath(p).name)]
         require([PurePosixPath(p).stem for p in books] == [f"s{i:03}" for i in range(1, 115)], "Incomplete surah spine")
         palette, color_chapters = source_colors()
@@ -256,6 +270,21 @@ def check_full(path, chapters, modern, colored):
             require(" ".join(reading_text(el) for el in blocks) == " ".join(lines), f"Source text changed in {path_in_book}")
             actual_colors = b"\0".join(rendered_colors(el, palette) for el in blocks)
             require(actual_colors == (colors if colored else bytes(len(colors))), f"Incorrect color positions in {path_in_book}")
+            if kobo_static:
+                require(doc.find("{*}body").get("dir") == "rtl" and section.find("{*}h2") is blocks[0]
+                        and section.find("{*}p[@class='quran-text']") is blocks[-1],
+                        f"Kobo chapter structure differs from sample C in {path_in_book}")
+                ayahs = [n for n in blocks[-1].findall("{*}span") if has_class(n, "ayah")]
+                require(len(ayahs) == len(MARKER.findall(reading_text(blocks[-1]))),
+                        f"Kobo ayah span count in {path_in_book}")
+                surah = PurePosixPath(path_in_book).stem
+                for n, ayah in enumerate(ayahs, 1):
+                    verse = reading_text(ayah)
+                    numbers = MARKER.findall(verse)
+                    require(ayah.get("id") == f"{surah}v{n:03d}" and len(numbers) == 1
+                            and int(numbers[0]) == n and verse.endswith("۝" + numbers[0]),
+                            f"Incorrect native ornament in {path_in_book}, ayah {n}")
+                markers += len(ayahs)
             for el in section.iter():
                 if has_class(el, "pagebreak"):
                     anchors.append(el.get("id"))
@@ -354,7 +383,7 @@ def main():
                 print(f"{path.name}: {len(expected)} exact verses")
     if args.scope in ("all", "full"):
         for path, profile, colored in full_books():
-            check_full(path, chapters, profile == "modern", colored)
+            check_full(path, chapters, profile, colored)
             paths.append(path)
             print(f"{path.name}: 114 surahs, 604 anchors, 6,236 ayat")
     if not args.skip_epubcheck:

@@ -1,5 +1,7 @@
 # Kobo and KOReader font compatibility
 
+The Kobo photo shows sample C’s al-Fātiḥah and the title **Liquid Mushaf C — New Madina static TTF (EPUB)**. The owner reported fast rendering. The title identifies the EPUB package metadata. The filename used on the Kobo and the firmware are unconfirmed. The full monochrome Kobo books use the same static font, reading CSS, right-to-left flow, and Unicode ayah ornaments. The build pins the font SHA-256 and the validator checks the stylesheet against sample C, allowing for the packaged font filename. [Reference EPUB](../output/compatibility/tests/C.epub) · [Full EPUB](../output/compatibility/kobo/Liquid-Mushaf-kobo.epub) · [Full KEPUB](../output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub)
+
 The owner saw what appeared to be Noto Sans Arabic in Liquid Mushaf and in other Qur’ans on a physical Kobo Clara Colour. The firmware, book hash, reader route and selected font settings for that observation are unknown. The current monochrome release already uses a static TrueType body font. Its variable ancestor alone cannot explain the reported substitution. Start with **W** (the production font) and **E** (no embedded font), using both file routes on the same firmware. [Investigation](EREADER_COMPATIBILITY.md) · [Font audit](FONT_AUDIT.md) · [Test books](../output/compatibility/tests/)
 
 ## Which renderer opens the book?

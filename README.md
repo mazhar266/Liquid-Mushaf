@@ -9,6 +9,8 @@ Liquid Mushaf brings all 114 surahs of the Madinah Mushaf into a single resizabl
 | Monochrome | [EPUB](output/Madinah-Mushaf-DigitalKhatt.epub) | [KPF](output/Madinah-Mushaf-DigitalKhatt.kpf) | [PDF](output/Madinah-Mushaf-DigitalKhatt.pdf) | [HTML](output/Mushaf.html) |
 | Tajweed | [EPUB](output/Madinah-Mushaf-DigitalKhatt-Tajweed.epub) | [KPF](output/Madinah-Mushaf-DigitalKhatt-Tajweed.kpf) | [PDF](output/Madinah-Mushaf-DigitalKhatt-Tajweed.pdf) | [HTML](output/Mushaf-Tajweed.html) |
 
+For Kobo, use the [monochrome KEPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub) or [standard EPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.epub). This edition uses the static New Madina TrueType font, reflowable layout, and native ayah ornaments from the sample C shown on the Kobo. Select the publisher’s font in the reading settings.
+
 ## Project credit
 
 Mazhar Ahmed (Mazhar Ibn Nasir Ibn Naim)\

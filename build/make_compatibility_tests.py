@@ -9,8 +9,8 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 from kobo_convert import convert_kepub
 from make_epub import (
-    AR_DIGITS, AYAH_MARKER_RE, BASMALA, DATA, FONT_LICENSE, FONT_PATH, OUT,
-    READING_FONT, esc, load_pages, split_surahs,
+    AR_DIGITS, AYAH_MARKER_RE, BASMALA, DATA, FONT_LICENSE, FONT_PATH, KOBO_READING_FONT, OUT,
+    READING_FONT, esc, load_pages, sample_font_css, split_surahs,
 )
 
 
@@ -30,7 +30,7 @@ CONTROLS = {
     "A": Control("New Madina variable TTF", FONT_PATH),
     "B": Control("New Madina static CFF2", FONTS / "madina.otf"),
     "B1": Control("New Madina static CFF1", FONTS / "LiquidMushafCFF1.otf"),
-    "C": Control("New Madina static TTF", FONTS / "LiquidMushafRegular.ttf"),
+    "C": Control("New Madina static TTF", KOBO_READING_FONT),
     "D": Control("Amiri Quran", FONTS / "AmiriQuran.ttf"),
     "E": Control("Reader default", None),
     "W": Control("Production wide TTF", READING_FONT),
@@ -99,20 +99,6 @@ def contents(passages):
     return sample, nav, links
 
 
-def stylesheet(font, inherited):
-    rules = ["body { line-height: 2; }",
-             "h1, h2 { font-weight: normal; }",
-             "p { margin: 0 0 1em; text-align: start; }"]
-    if font:
-        fmt = "opentype" if font.suffix == ".otf" else "truetype"
-        rules.insert(0, '@font-face { font-family: "Sample Face"; '
-                     f'src: url("../fonts/sample{font.suffix}") format("{fmt}"); '
-                     'font-style: normal; font-weight: normal; }')
-        target = "body" if inherited else "body, h1, h2, p, .ayah, .koboSpan"
-        rules.append(f'{target} {{ font-family: "Sample Face", serif; }}')
-    return "\n".join(rules) + "\n"
-
-
 def write_fixture(path, key, engine, sample, nav, links):
     control = CONTROLS[key]
     font = control.font
@@ -144,9 +130,10 @@ def write_fixture(path, key, engine, sample, nav, links):
 <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1" xml:lang="ar">
 <head><meta name="dtb:uid" content="{uid}"/></head>
 <docTitle><text>{title}</text></docTitle><navMap>{points}</navMap></ncx>"""
+    css = sample_font_css(f"sample{font.suffix}" if font else None, inherited=key == "W-inherited")
     files = {"META-INF/container.xml": CONTAINER, "OEBPS/package.opf": opf,
              "OEBPS/toc.ncx": ncx, "OEBPS/nav.xhtml": nav,
-             "OEBPS/text/sample.xhtml": sample, "OEBPS/css/sample.css": stylesheet(font, key == "W-inherited")}
+             "OEBPS/text/sample.xhtml": sample, "OEBPS/css/sample.css": css}
     if font:
         files[f"OEBPS/fonts/sample{font.suffix}"] = font.read_bytes()
         files[f"OEBPS/licenses/{license_file.name}"] = license_file.read_bytes()

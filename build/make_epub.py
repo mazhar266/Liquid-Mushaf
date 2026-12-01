@@ -31,6 +31,8 @@ OUT = ROOT / "output"
 
 FONT_PATH = DATA / "DigitalKhattNewMadina-VF.ttf"
 READING_FONT = DATA / "LiquidMushafWide.ttf"
+KOBO_READING_FONT = DATA / "compatibility" / "LiquidMushafRegular.ttf"
+KOBO_FONT_SHA256 = "b46cbae4d9c08902c2f03feb2ccb6512a793f1151de53b091dabdf865d4d8aee"
 WORD_WIDTH_FACTOR = 1.06
 FONT_LICENSE = DATA / "New-Madina-OFL.txt"
 PAGES_JSON = BUILD / "madina_pages.json"
@@ -258,8 +260,24 @@ body {{ font-family: "{FONT_FAMILY}", serif; }}
 """ + (f'.quran-text, .surah-head, .basmala, .mushaf span {{ font-family: "{FONT_FAMILY}", serif; }}\n'
        if profile in ("compatible", "kobo") else "")
 
+
+def sample_font_css(filename, inherited=False):
+    rules = ["body { line-height: 2; }",
+             "h1, h2 { font-weight: normal; }",
+             "p { margin: 0 0 1em; text-align: start; }"]
+    if filename:
+        fmt = "opentype" if filename.endswith(".otf") else "truetype"
+        rules.insert(0, '@font-face { font-family: "Sample Face"; '
+                     f'src: url("../fonts/{filename}") format("{fmt}"); '
+                     'font-style: normal; font-weight: normal; }')
+        target = "body" if inherited else "body, h1, h2, p, .ayah, .koboSpan"
+        rules.append(f'{target} {{ font-family: "Sample Face", serif; }}')
+    return "\n".join(rules) + "\n"
+
+
 # ------------------------------------------------------------------ XHTML parts
-def xhtml_doc(lang_dir, title, body):
+def xhtml_doc(lang_dir, title, body, *, explicit_body_direction=False):
+    body_direction = ' dir="rtl"' if explicit_body_direction else ''
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{lang_dir}" lang="{lang_dir}" dir="rtl">
@@ -268,7 +286,7 @@ def xhtml_doc(lang_dir, title, body):
   <title>{esc(title)}</title>
   <link rel="stylesheet" type="text/css" href="../css/style.css"/>
 </head>
-<body>
+<body{body_direction}>
 {body}
 </body>
 </html>
@@ -288,16 +306,16 @@ def cover_xhtml(tajweed=None):
     return xhtml_doc("ar", "ٱلْقُرْآنُ ٱلْكَرِيم", body)
 
 
-def font_license_markup():
+def font_license_markup(font_name=FONT_FAMILY):
     lines = FONT_LICENSE.read_text(encoding="utf-8").splitlines()
     license_text = esc("\n".join(line.rstrip() for line in lines))
     return ('<details class="font-license" dir="ltr" lang="en">'
             '<summary>Font license and credits</summary>'
-            '<p>Liquid Mushaf Wide is derived from DigitalKhatt New Madina by Amine Anane and Tarteel Inc.</p>'
+            f'<p>{font_name} is derived from DigitalKhatt New Madina by Amine Anane and Tarteel Inc.</p>'
             f'<pre style="white-space: pre-wrap">{license_text}</pre></details>')
 
 
-def info_xhtml(profile="modern"):
+def info_xhtml(profile="modern", font_name=FONT_FAMILY):
     body = """
 <h1 class="title">عن هذا المصحف</h1>
 <p>يعرض هذا الكتاب نصّ مصحف المدينة النبوية بالرسم العثماني بخطّ DigitalKhatt.
@@ -310,9 +328,11 @@ def info_xhtml(profile="modern"):
         body += """
 <p>لرؤية الخطّ المضمّن اختر خطّ الناشر أو الخطّ الافتراضي للمستند من إعدادات القراءة.</p>
 <p dir="ltr" lang="en">Select Publisher Font or Document Default in the reader.
-Compare the vowel marks and letterforms with the desktop reference before using this test edition.</p>
 """
-    return xhtml_doc("ar", "عن هذا المصحف", body + font_license_markup())
+        if font_name == FONT_FAMILY:
+            body += "Compare the vowel marks and letterforms with the desktop reference before using this test edition."
+        body = body.rstrip() + "</p>\n"
+    return xhtml_doc("ar", "عن هذا المصحف", body + font_license_markup(font_name))
 
 
 def page_anchor(page, epub):
@@ -363,7 +383,40 @@ def surah_markup(surah, epub, codes=None):
     return '<div class="reading-column"><section class="mushaf">\n' + "\n".join(parts) + '\n</section></div>'
 
 
+def kobo_surah_markup(surah):
+    # Match the C fixture's heading, flowing ayah spans and native ornaments.
+    number = surah["no"]
+    anchor = page_anchor(surah["start_page"], epub=True) if surah["starts_page"] else ""
+    parts = [f'<h2 class="surah-head">{anchor}{esc(surah["header"])}</h2>']
+    lines = surah["lines"]
+    if lines and lines[0][1] == BASMALA:
+        page = lines[0][0]
+        anchor = page_anchor(page, epub=True) if page is not None else ""
+        parts.append(f'<p class="basmala">{anchor}{BASMALA}</p>')
+        lines = lines[1:]
+
+    text = " ".join((page_anchor(page, epub=True) if page is not None else "") + esc(line)
+                    for page, line, _ in lines)
+    verses = []
+    start = 0
+    for verse, marker in enumerate(AYAH_MARKER_RE.finditer(text), 1):
+        end = marker.end()
+        if int(marker[0][1:]) != verse or text[end:end + 1] not in ("", " "):
+            raise ValueError(f"Invalid ayah ending at {number}:{verse}")
+        verses.append(f'<span class="ayah" id="s{number:03d}v{verse:03d}">{text[start:end]}</span>')
+        start = end + 1
+    if start != len(text) + 1:
+        raise ValueError(f"Incomplete ayah text in surah {number}")
+    parts.append(f'<p class="quran-text">{" ".join(verses)}</p>')
+    return '<section class="mushaf">' + "".join(parts) + '</section>'
+
+
 # ----------------------------------------------------------------------- EPUB
+def profile_epub_path(profile, tajweed):
+    suffix = "-Tajweed" if tajweed else ""
+    return OUT / "compatibility" / profile / f"Liquid-Mushaf-{profile}{suffix}.epub"
+
+
 def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
                profile="modern", destination=None, kepub=False):
     suffix = "-Tajweed" if tajweed else ""
@@ -372,7 +425,14 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
     elif profile == "modern":
         book = OUT / f"Madinah-Mushaf-DigitalKhatt{suffix}.epub"
     else:
-        book = OUT / "compatibility" / profile / f"Liquid-Mushaf-{profile}{suffix}.epub"
+        book = profile_epub_path(profile, tajweed)
+    kobo_static = profile == "kobo" and not tajweed
+    reading_font = KOBO_READING_FONT if kobo_static else READING_FONT
+    font_bytes = reading_font.read_bytes()
+    if kobo_static and hashlib.sha256(font_bytes).hexdigest() != KOBO_FONT_SHA256:
+        raise ValueError(f"{reading_font.name} differs from the Kobo C reference font")
+    css = (sample_font_css(reading_font.name) if kobo_static else
+           reader_css(profile) + EPUB_MARKER_CSS + palette_css(tajweed, ink_font is not None))
     book.parent.mkdir(parents=True, exist_ok=True)
     uid = ("urn:uuid:7e500d27-f500-4562-a324-c64e08f4f29b" if tajweed
            else "urn:uuid:8f2b1c66-9c3a-4c2e-9a44-83158e11d479")
@@ -381,6 +441,8 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
         title += " — التجويد الملوّن (Tajweed)"
     if profile != "modern":
         label = f"{profile.title()} {'KEPUB' if kepub else 'EPUB'}"
+        if kobo_static:
+            label += " · New Madina"
         title += f" — {label}"
         uid = uuid5(NAMESPACE_URL, f"https://github.com/mazhar266/Liquid-Mushaf/{label}/{suffix or 'mono'}").urn
 
@@ -390,17 +452,19 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
     manifest.append('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>')
     manifest.append('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>')
     manifest.append('<item id="css" href="css/style.css" media-type="text/css"/>')
-    manifest.append(f'<item id="font" href="fonts/{READING_FONT.name}" media-type="font/ttf"/>')
+    manifest.append(f'<item id="font" href="fonts/{reading_font.name}" media-type="font/ttf"/>')
     if ink_font is not None:
         manifest.append('<item id="tajweed-ink" href="fonts/tajweed_ink.ttf" media-type="font/ttf"/>')
     manifest.append(f'<item id="font-license" href="licenses/{FONT_LICENSE.name}" media-type="text/plain" fallback="info"/>')
     manifest.append('<item id="coverpage" href="text/cover.xhtml" media-type="application/xhtml+xml"/>')
     manifest.append('<item id="info" href="text/info.xhtml" media-type="application/xhtml+xml"/>')
     manifest.append(f'<item id="cover-image" href="images/cover.png" media-type="image/png" properties="cover-image"/>')
-    with zipfile.ZipFile(AYAH_IMAGES) as archive:
-        ayah_images = {f"ayah-{n:03d}.png": archive.read(f"ayah-{n:03d}.png") for n in range(1, 287)}
-    for name in ayah_images:
-        manifest.append(f'<item id="{name[:-4]}" href="images/ayah/{name}" media-type="image/png"/>')
+    ayah_images = {}
+    if not kobo_static:
+        with zipfile.ZipFile(AYAH_IMAGES) as archive:
+            ayah_images = {f"ayah-{n:03d}.png": archive.read(f"ayah-{n:03d}.png") for n in range(1, 287)}
+        for name in ayah_images:
+            manifest.append(f'<item id="{name[:-4]}" href="images/ayah/{name}" media-type="image/png"/>')
     spine.append('<itemref idref="coverpage"/>')
     spine.append('<itemref idref="info"/>')
 
@@ -410,7 +474,8 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
     for s in surahs:
         en, ar = meta.get(s["no"], ("", ""))
         fname = f"text/s{s['no']:03d}.xhtml"
-        chapters[f"OEBPS/{fname}"] = xhtml_doc("ar", f"{s['no']}. {en}", surah_markup(s, epub=True, codes=codes))
+        body = kobo_surah_markup(s) if kobo_static else surah_markup(s, epub=True, codes=codes)
+        chapters[f"OEBPS/{fname}"] = xhtml_doc("ar", f"{s['no']}. {en}", body, explicit_body_direction=kobo_static)
         manifest.append(f'<item id="s{s["no"]:03d}" href="{fname}" media-type="application/xhtml+xml"/>')
         spine.append(f'<itemref idref="s{s["no"]:03d}"/>')
         nav_ol.append(f'<li><a href="{fname}">{esc(s["header"])} <span class="toc-en">{s["no"]}. {esc(en)} · ص{str(s["start_page"]).translate(AR_DIGITS)}</span></a></li>')
@@ -422,6 +487,9 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
             label = str(page).translate(AR_DIGITS)
             page_links.append(f'<li><a href="{fname}#page-{page}">{label}</a></li>')
 
+    modified = "2026-11-26" if profile == "modern" else "2026-11-27"
+    if kobo_static:
+        modified = "2026-12-01"
     opf = f"""<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="{LANG}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -431,7 +499,7 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
     <dc:publisher>Liquid Quran</dc:publisher>
     <dc:description>مصحف المدينة النبوية بالرسم العثماني بخطّ DigitalKhatt New Madina.</dc:description>
     <dc:source>DigitalKhatt New Madinah Mushaf</dc:source>
-    <meta property="dcterms:modified">{"2026-11-26" if profile == "modern" else "2026-11-27"}T00:00:00Z</meta>
+    <meta property="dcterms:modified">{modified}T00:00:00Z</meta>
     <meta name="cover" content="cover-image"/>
   </metadata>
   <manifest>
@@ -496,9 +564,9 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
         "OEBPS/content.opf": opf,
         "OEBPS/nav.xhtml": nav,
         "OEBPS/toc.ncx": ncx,
-        "OEBPS/css/style.css": reader_css(profile) + EPUB_MARKER_CSS + palette_css(tajweed, ink_font is not None),
+        "OEBPS/css/style.css": css,
         "OEBPS/text/cover.xhtml": cover_xhtml(tajweed),
-        "OEBPS/text/info.xhtml": info_xhtml(profile),
+        "OEBPS/text/info.xhtml": info_xhtml(profile, "Liquid Mushaf Regular" if kobo_static else FONT_FAMILY),
     }
     files.update(chapters)
     if ink_font is not None:
@@ -509,7 +577,7 @@ def build_epub(surahs, meta, tajweed=None, codes=None, ink_font=None, *,
         zf.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip", zipfile.ZIP_STORED)
         for name, content in files.items():
             zf.writestr(name, content, zipfile.ZIP_DEFLATED)
-        zf.write(READING_FONT, f"OEBPS/fonts/{READING_FONT.name}", zipfile.ZIP_DEFLATED)
+        zf.writestr(f"OEBPS/fonts/{reading_font.name}", font_bytes, zipfile.ZIP_DEFLATED)
         zf.write(FONT_LICENSE, f"OEBPS/licenses/{FONT_LICENSE.name}", zipfile.ZIP_DEFLATED)
         cover_png = BUILD / "cover.png"
         if cover_png.exists():
@@ -582,13 +650,22 @@ def main():
         build_standalone_html(surahs, tajweed, codes, ink_font)
         return
 
-    book = build_epub(surahs, meta, tajweed, profile=args.profile)
     if args.profile == "kobo":
         from kobo_convert import convert_kepub
-        with TemporaryDirectory() as staging:
-            source = Path(staging) / book.name
+        book = profile_epub_path(args.profile, tajweed)
+        kepub = book.with_suffix(".kepub.epub")
+        book.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=book.parent) as staging:
+            scratch = Path(staging)
+            source = scratch / book.name
             build_epub(surahs, meta, tajweed, profile="kobo", destination=source, kepub=True)
-            convert_kepub(source, book.with_suffix(".kepub.epub"), executable=args.kepubify)
+            converted = convert_kepub(source, scratch / kepub.name, executable=args.kepubify)
+            build_epub(surahs, meta, tajweed, profile="kobo", destination=source)
+            source.replace(book)
+            converted.replace(kepub)
+        print("Kobo books written:", book, kepub)
+    else:
+        build_epub(surahs, meta, tajweed, profile=args.profile)
 
 
 if __name__ == "__main__":

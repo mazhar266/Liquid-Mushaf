@@ -88,7 +88,7 @@ Run these commands from the repository root with Python 3 (`py -3` on Windows). 
 | --- | --- |
 | `python build/make_epub.py --profile modern` | Existing release EPUB and standalone HTML in `output/`. Default when the profile is omitted. Retains 6% wider letters, original CSS and optional COLR paint. |
 | `python build/make_epub.py --profile compatible` | Full static wide EPUB with simple CSS, an explicit Arabic paragraph font, user-adjustable sizing and native color spans. |
-| `python build/make_epub.py --profile kobo` | Same compatible reading content as a standard EPUB and a processed KEPUB, with distinct IDs and titles so both can coexist. |
+| `python build/make_epub.py --profile kobo` | Full monochrome EPUB and KEPUB based on sample C, with the regular static TrueType font, sample stylesheet, and Unicode ayah ornaments. The two formats have distinct library IDs. `--tajweed` builds the wide-font color edition. |
 | `python build/make_epub.py --profile kindle` | Full EPUB for local Kindle conversion. Sets the main font on body and leaves body size, leading, theme and margins to the reader. |
 | `python build/make_epub.py --profile test` | All sixteen short diagnostic books under `output/compatibility/tests/`. |
 
