@@ -13,12 +13,12 @@ from PIL import Image
 import pymupdf
 
 from make_epub import AR_DIGITS, OUT, SURAH_RE, load_surah_meta, xhtml_doc
+from qcf_pdf import PAGE_COUNT, mushaf_start
 
 
 STEM = "Madinah-Mushaf-KFGQPC-QCF-v4"
 TITLE = "المصحف الشريف — Mushaf Al-Madinah (QCF v4 Kindle)"
 UID = uuid5(NAMESPACE_URL, "https://github.com/mazhar266/Liquid-Mushaf/qcf-v4-kindle").urn
-PAGE_COUNT = 604
 RENDER_SCALE = 2.5
 GRAY_PALETTE = [channel for shade in range(0, 256, 17) for channel in (shade,) * 3]
 GRAY_INDEX = [(shade + 8) // 17 for shade in range(256)]
@@ -118,11 +118,13 @@ def write_package(book, width, height, subject):
 
 def build(pdf, target):
     with pymupdf.open(pdf) as source, ZipFile(target, "w", compression=ZIP_DEFLATED) as book:
-        toc = [row for row in source.get_toc()
-               if 1 <= row[2] <= PAGE_COUNT and SURAH_RE.match(row[1].split(". ", 1)[-1])]
-        if len(source) < PAGE_COUNT or len(toc) != 114 or "QCF v4" not in (source.metadata.get("title") or ""):
+        start = mushaf_start(source)
+        end = start + PAGE_COUNT
+        toc = [(level, label, page - start) for level, label, page in source.get_toc()
+               if start < page <= end and SURAH_RE.match(label.split(". ", 1)[-1])]
+        if len(source) < end or len(toc) != 114 or "QCF v4" not in (source.metadata.get("title") or ""):
             raise ValueError("Expected the complete QCF v4 A5 PDF with 604 pages and 114 surah bookmarks")
-        rect = source[0].rect
+        rect = source[start].rect
         size = (rect * pymupdf.Matrix(RENDER_SCALE, RENDER_SCALE)).irect
         width, height = size.width, size.height
         headings = {}
@@ -134,7 +136,7 @@ img { display: block; width: 100%; height: auto; margin: 0; }
 ''')
         write_package(book, width, height, source.metadata["subject"])
         write_navigation(book, toc)
-        for number, page in enumerate(source.pages(stop=PAGE_COUNT), 1):
+        for number, page in enumerate(source.pages(start, end), 1):
             if page.rect != rect:
                 raise ValueError(f"Page {number} has unexpected dimensions")
             book.writestr(f"OEBPS/text/p{number:03}.xhtml",

@@ -12,14 +12,13 @@ import uharfbuzz as hb
 
 from make_epub import AR_DIGITS, AYAH_MARKER_RE, BASMALA, DATA, HAFS_JSON, OUT, SURAH_RE
 from make_print_pdf import shape_line
+from qcf_pdf import FRONT_LABELS, INDEX_LABEL, MARGIN, PAGE_COUNT, mushaf_start, set_page_labels
 
 
 PDF = OUT / "Madinah-Mushaf-KFGQPC-QCF-v4-A5.pdf"
 INDEX_FONT = DATA / "compatibility" / "AmiriQuran.ttf"
-PAGE_COUNT = 604
 SURAH_TITLE = "فهرس السور"
 JUZ_TITLE = "فهرس الأجزاء"
-INDEX_LABEL = "Index "
 SURAH_INDEX_PAGES = 3
 SURAHS_PER_PAGE = 38
 LINE_SOURCE = re.compile(rb"/ActualText <FEFF([0-9a-fA-F]+)> >> BDC\n"
@@ -39,12 +38,12 @@ def arabic_number(number):
     return str(number).translate(AR_DIGITS)
 
 
-def ayah_destinations(document, wanted):
+def ayah_destinations(document, wanted, body_start):
     """Use the verse markers and searchable text layer to locate exact start lines."""
     destinations = {}
     surah = verse = 0
     start = None
-    for page in document.pages(stop=PAGE_COUNT):
+    for page in document.pages(body_start, body_start + PAGE_COUNT):
         rows = LINE_SOURCE.findall(page.read_contents())
         if not rows:
             raise ValueError(f"Missing source lines on PDF page {page.number + 1}")
@@ -58,7 +57,7 @@ def ayah_destinations(document, wanted):
                 continue
             if line == BASMALA and surah != 1:
                 continue
-            destination = (page.number + 1, max(0, page.rect.height - float(baseline) - 25))
+            destination = (page.number - body_start + 1, max(0, page.rect.height - float(baseline) - 25))
             offset = 0
             for marker in AYAH_MARKER_RE.finditer(line):
                 if start is None and line[offset:marker.start()].strip(" ۞"):
@@ -77,7 +76,7 @@ def ayah_destinations(document, wanted):
     return destinations
 
 
-def index_entries(document):
+def index_entries(document, body_start):
     rows = json.loads(HAFS_JSON.read_text(encoding="utf-8-sig"))
     names = {row["sura_no"]: row["sura_name_ar"] for row in rows}
     starts = {}
@@ -85,13 +84,13 @@ def index_entries(document):
         starts.setdefault(row["jozz"], row)
     if list(starts) != list(range(1, 31)):
         raise ValueError("Expected the metadata for all 30 juz")
-    positions = ayah_destinations(document, {(row["sura_no"], row["aya_no"]) for row in starts.values()})
+    positions = ayah_destinations(document, {(row["sura_no"], row["aya_no"]) for row in starts.values()}, body_start)
 
     surahs = []
     for _, label, page, destination in document.get_toc(simple=False):
-        if 1 <= page <= PAGE_COUNT and SURAH_RE.match(label.split(". ", 1)[-1]):
+        if body_start < page <= body_start + PAGE_COUNT and SURAH_RE.match(label.split(". ", 1)[-1]):
             number = len(surahs) + 1
-            surahs.append(Entry(number, names[number], page, destination["to"].y))
+            surahs.append(Entry(number, names[number], page - body_start, destination["to"].y))
     if len(surahs) != 114:
         raise ValueError("Expected the 114 surah bookmarks from the QCF v4 PDF")
 
@@ -126,12 +125,12 @@ def draw_text(font, text, x, baseline, size, align="right", direction="rtl"):
     return "\n".join(commands)
 
 
-def draw_index(page, entries, title, other_title, other_page, font, font_bytes):
+def draw_index(page, entries, title, other_title, other_page, body_start, font, font_bytes):
     document = page.parent
     width, height = page.rect.width, page.rect.height
     page.insert_font(fontname="IDX", fontbuffer=font_bytes)
     commands = ["0 g", draw_text(font, title, width / 2, height - 60, 25, align="center")]
-    margin, gutter = 20, 16
+    margin, gutter = MARGIN, 16
     column_width = (width - 2 * margin - gutter) / 2
     column_count = (len(entries) + 1) // 2
     for ind, column in enumerate((entries[:column_count], entries[column_count:])):
@@ -151,7 +150,7 @@ def draw_index(page, entries, title, other_title, other_page, font, font_bytes):
             if item.ayah is not None:
                 commands.append(draw_text(font, arabic_number(item.ayah), ayahs_x, height - y, 13, "center", "ltr"))
             commands.append(draw_text(font, arabic_number(item.page), pages_x, height - y, 13, "center", "ltr"))
-            page.insert_link({"kind": pymupdf.LINK_GOTO, "page": item.page - 1,
+            page.insert_link({"kind": pymupdf.LINK_GOTO, "page": body_start + item.page - 1,
                               "from": pymupdf.Rect(left, y - 16, right, y + 6),
                               "to": pymupdf.Point(0, item.top), "zoom": 0})
     commands.extend(("0.30 g", draw_text(font, other_title, width / 2, 31, 12, "center")))
@@ -166,46 +165,48 @@ def draw_index(page, entries, title, other_title, other_page, font, font_bytes):
 
 def add_indexes(source, output):
     with pymupdf.open(source) as document:
-        if len(document) < PAGE_COUNT or "QCF v4" not in (document.metadata.get("title") or ""):
+        body_start = mushaf_start(document)
+        index_start = body_start + PAGE_COUNT
+        if len(document) < index_start or "QCF v4" not in (document.metadata.get("title") or ""):
             raise ValueError("Expected the complete QCF v4 A5 PDF")
-        surahs, juz = index_entries(document)
-        if len(document) > PAGE_COUNT:
-            if len(document) != PAGE_COUNT + SURAH_INDEX_PAGES + 1 or not any(
-                entry["startpage"] == PAGE_COUNT and entry.get("prefix") == INDEX_LABEL
+        surahs, juz = index_entries(document, body_start)
+        if len(document) > index_start:
+            if len(document) != index_start + SURAH_INDEX_PAGES + 1 or not any(
+                entry["startpage"] == index_start and entry.get("prefix") == INDEX_LABEL
                 for entry in document.get_page_labels()
             ):
                 raise ValueError("Unexpected pages after the 604 Mushaf pages")
-            document.delete_pages(PAGE_COUNT, len(document) - 1)
+            document.delete_pages(index_start, len(document) - 1)
 
         font_bytes = INDEX_FONT.read_bytes()
         font = hb.Font(hb.Face(font_bytes))
         hb.ot_font_set_funcs(font)
-        size = document[0].rect
-        juz_page = PAGE_COUNT + SURAH_INDEX_PAGES
+        size = document[body_start].rect
+        juz_page = index_start + SURAH_INDEX_PAGES
         for _ in range(SURAH_INDEX_PAGES + 1):
             document.new_page(width=size.width, height=size.height)
         groups = [surahs[start:start + SURAHS_PER_PAGE] for start in range(0, len(surahs), SURAHS_PER_PAGE)]
         for offset, entries in enumerate(groups):
-            draw_index(document[PAGE_COUNT + offset], entries,
-                       SURAH_TITLE, JUZ_TITLE, juz_page, font, font_bytes)
-        draw_index(document[juz_page], juz, JUZ_TITLE, SURAH_TITLE, PAGE_COUNT, font, font_bytes)
-        toc = [[1, SURAH_TITLE, PAGE_COUNT + 1], *([
-            2, f"{arabic_number(row.number)}. سُورَةُ {row.name}", row.page, row.top
+            draw_index(document[index_start + offset], entries,
+                       SURAH_TITLE, JUZ_TITLE, juz_page, body_start, font, font_bytes)
+        draw_index(document[juz_page], juz, JUZ_TITLE, SURAH_TITLE, index_start, body_start, font, font_bytes)
+        toc = [[1, label, page] for page, label in enumerate(FRONT_LABELS[:body_start], 1)]
+        toc.extend([[1, SURAH_TITLE, index_start + 1], *([
+            2, f"{arabic_number(row.number)}. سُورَةُ {row.name}", body_start + row.page, row.top
         ] for row in surahs), [1, JUZ_TITLE, juz_page + 1], *([
-            2, f"الجزء {arabic_number(row.number)}", row.page, row.top
-        ] for row in juz)]
+            2, f"الجزء {arabic_number(row.number)}", body_start + row.page, row.top
+        ] for row in juz)])
         document.set_toc(toc)
-        document.set_page_labels([{"startpage": 0, "style": "D"},
-                                  {"startpage": PAGE_COUNT, "prefix": INDEX_LABEL, "style": "D"}])
+        set_page_labels(document, body_start, indexed=True)
         document.save(output, garbage=3, deflate=True)
 
     with pymupdf.open(output) as document:
         assert document.get_toc() == [row[:3] for row in toc]
         for i, entries in enumerate([*groups, juz]):
-            links = document[PAGE_COUNT + i].get_links()
-            assert [link["page"] for link in links[:-1]] == [row.page - 1 for row in entries]
+            links = document[index_start + i].get_links()
+            assert [link["page"] for link in links[:-1]] == [body_start + row.page - 1 for row in entries]
             assert all(abs(link["to"].y - row.top) < 0.01 for link, row in zip(links, entries))
-            assert links[-1]["page"] == (PAGE_COUNT if i == SURAH_INDEX_PAGES else juz_page)
+            assert links[-1]["page"] == (index_start if i == SURAH_INDEX_PAGES else juz_page)
 
 
 def main():
