@@ -13,7 +13,7 @@ from PIL import Image
 import pymupdf
 
 from make_epub import AR_DIGITS, OUT, SURAH_RE, load_surah_meta, xhtml_doc
-from qcf_pdf import PAGE_COUNT, mushaf_start
+from qcf_pdf import PAGE_COUNT, PDF_NAME, mushaf_start
 
 
 STEM = "Madinah-Mushaf-KFGQPC-QCF-v4"
@@ -146,7 +146,7 @@ img { display: block; width: 100%; height: auto; margin: 0; }
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pdf", type=Path, default=OUT / f"{STEM}-A5.pdf")
+    parser.add_argument("--pdf", type=Path, default=OUT / PDF_NAME)
     parser.add_argument("--output", type=Path, default=OUT / f"{STEM}-Kindle.epub")
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)

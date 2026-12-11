@@ -1,5 +1,6 @@
 """Physical page offsets and labels shared by the QCF v4 builders."""
 
+PDF_NAME = "Madinah-Mushaf-KFGQPC-QCF-v4-A5-v6.pdf"
 PAGE_COUNT = 604
 MARGIN = 4 * 72 / 25.4
 FRONT_LABELS = ("Cover", "Credits")

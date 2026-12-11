@@ -11,7 +11,7 @@ Liquid Mushaf brings all 114 surahs of the Madinah Mushaf into a single resizabl
 
 For Kobo, use the [monochrome KEPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub) or [standard EPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.epub). The final monochrome edition uses the static New Madina font and its native ayah ornaments. The project owner confirmed on a Kobo Clara Colour that applying the font’s line height directly to the ayahs resolves the clipping at the bottom of the page. Select the publisher’s font in the reading settings.
 
-The QCF v4 Hafs edition is available as a [resizable EPUB](output/Madinah-Mushaf-KFGQPC-QCF-v4.epub), an [A5 PDF](output/Madinah-Mushaf-KFGQPC-QCF-v4-A5.pdf) and a [fixed-page Kindle EPUB](output/Madinah-Mushaf-KFGQPC-QCF-v4-Kindle.epub). The Kindle copy displays the 604 QCF v4 pages as images, so the Arabic is visible without loading a publisher font. Upload that copy with [Send to Kindle](https://www.amazon.com/sendtokindle). To rebuild it from the A5 PDF, run `python build/make_qcf_kindle_epub.py` with PyMuPDF and Pillow installed.
+The QCF v4 Hafs edition is available as a [resizable EPUB](output/Madinah-Mushaf-KFGQPC-QCF-v4.epub), an [A5 PDF](output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v6.pdf) and a [fixed-page Kindle EPUB](output/Madinah-Mushaf-KFGQPC-QCF-v4-Kindle.epub). The Kindle copy displays the 604 QCF v4 pages as images, so the Arabic is visible without loading a publisher font. Upload that copy with [Send to Kindle](https://www.amazon.com/sendtokindle). To rebuild it from the A5 PDF, run `python build/make_qcf_kindle_epub.py` with PyMuPDF and Pillow installed.
 
 ## Project credit
 

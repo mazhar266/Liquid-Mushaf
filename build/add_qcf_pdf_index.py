@@ -12,10 +12,10 @@ import uharfbuzz as hb
 
 from make_epub import AR_DIGITS, AYAH_MARKER_RE, BASMALA, DATA, HAFS_JSON, OUT, SURAH_RE
 from make_print_pdf import shape_line
-from qcf_pdf import FRONT_LABELS, INDEX_LABEL, MARGIN, PAGE_COUNT, mushaf_start, set_page_labels
+from qcf_pdf import FRONT_LABELS, INDEX_LABEL, MARGIN, PAGE_COUNT, PDF_NAME, mushaf_start, set_page_labels
 
 
-PDF = OUT / "Madinah-Mushaf-KFGQPC-QCF-v4-A5.pdf"
+PDF = OUT / PDF_NAME
 INDEX_FONT = DATA / "compatibility" / "AmiriQuran.ttf"
 SURAH_TITLE = "فهرس السور"
 JUZ_TITLE = "فهرس الأجزاء"
