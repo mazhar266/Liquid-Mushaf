@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 from PIL import Image
 import pymupdf
 
-from make_epub import AR_DIGITS, OUT, load_surah_meta, xhtml_doc
+from make_epub import AR_DIGITS, OUT, SURAH_RE, load_surah_meta, xhtml_doc
 
 
 STEM = "Madinah-Mushaf-KFGQPC-QCF-v4"
@@ -118,8 +118,9 @@ def write_package(book, width, height, subject):
 
 def build(pdf, target):
     with pymupdf.open(pdf) as source, ZipFile(target, "w", compression=ZIP_DEFLATED) as book:
-        toc = source.get_toc()
-        if len(source) != PAGE_COUNT or len(toc) != 114 or "QCF v4" not in (source.metadata.get("title") or ""):
+        toc = [row for row in source.get_toc()
+               if 1 <= row[2] <= PAGE_COUNT and SURAH_RE.match(row[1].split(". ", 1)[-1])]
+        if len(source) < PAGE_COUNT or len(toc) != 114 or "QCF v4" not in (source.metadata.get("title") or ""):
             raise ValueError("Expected the complete QCF v4 A5 PDF with 604 pages and 114 surah bookmarks")
         rect = source[0].rect
         size = (rect * pymupdf.Matrix(RENDER_SCALE, RENDER_SCALE)).irect
@@ -133,7 +134,7 @@ img { display: block; width: 100%; height: auto; margin: 0; }
 ''')
         write_package(book, width, height, source.metadata["subject"])
         write_navigation(book, toc)
-        for number, page in enumerate(source, 1):
+        for number, page in enumerate(source.pages(stop=PAGE_COUNT), 1):
             if page.rect != rect:
                 raise ValueError(f"Page {number} has unexpected dimensions")
             book.writestr(f"OEBPS/text/p{number:03}.xhtml",
