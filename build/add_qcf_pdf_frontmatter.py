@@ -17,8 +17,8 @@ TITLE = "Liquid Mushaf"
 SUBTITLE = "Optimized for e-readers"
 EDITOR = "Mazhar Ibn Nasir Ibn Naim"
 GREEN = (0.047, 0.145, 0.122)
-GOLD = (0.89, 0.79, 0.57)
-IVORY = (0.97, 0.94, 0.86)
+BLACK = (0,)
+WHITE = (1,)
 MUTED = (0.34, 0.35, 0.31)
 
 
@@ -31,26 +31,25 @@ def draw_cover(page):
     width, height = page.rect.width, page.rect.height
     middle = width / 2
     frame = pymupdf.Rect(MARGIN, MARGIN, width - MARGIN, height - MARGIN)
-    page.draw_rect(page.rect, color=None, fill=GREEN)
-    page.draw_rect(frame, color=GOLD, width=0.8)
-    page.draw_rect(frame + (5, 5, -5, -5), color=GOLD, width=0.3)
-    page.draw_line((middle - 19, 152), (middle + 19, 152), color=GOLD, width=0.5)
-    page.draw_line((middle - 22, 353), (middle + 22, 353), color=GOLD, width=0.5)
+    page.draw_rect(page.rect, color=None, fill=WHITE)
+    page.draw_rect(frame, color=BLACK, width=0.8)
+    page.draw_rect(frame + (5, 5, -5, -5), color=BLACK, width=0.3)
+    page.draw_line((middle - 19, 152), (middle + 19, 152), color=BLACK, width=0.5)
+    page.draw_line((middle - 22, 353), (middle + 22, 353), color=BLACK, width=0.5)
 
     font_bytes = DIWANI.read_bytes()
     page.insert_font(fontname="IDX", fontbuffer=font_bytes)
     font = hb.Font(hb.Face(font_bytes))
     hb.ot_font_set_funcs(font)
-    rgb = " ".join(str(channel) for channel in GOLD)
-    commands = f"{rgb} rg\n" + draw_text(font, "المصحف الشريف", middle, height - 250, 81, "center")
+    commands = "0 g\n" + draw_text(font, "المصحف الشريف", middle, height - 250, 81, "center")
     document = page.parent
     stream = document.get_new_xref()
     document.update_object(stream, "<<>>")
     document.update_stream(stream, commands.encode("ascii"))
     contents = " ".join(f"{xref} 0 R" for xref in [*page.get_contents(), stream])
     document.xref_set_key(page.xref, "Contents", f"[{contents}]")
-    centered(page, TITLE, 310, 35, "tiro", IVORY)
-    centered(page, SUBTITLE, 334, 13, "helv", GOLD)
+    centered(page, TITLE, 310, 35, "tiro", BLACK)
+    centered(page, SUBTITLE, 334, 13, "helv", BLACK)
 
 
 def draw_credits(page):
@@ -69,7 +68,7 @@ def draw_credits(page):
     )):
         centered(page, text, 276 + row * 17, 11, "helv", GREEN)
     page.draw_line((middle - 21, 359), (middle + 21, 359), color=MUTED, width=0.45)
-    centered(page, "Shompadona", 394, 11, "hebo", MUTED)
+    centered(page, "Edited by", 394, 11, "hebo", MUTED)
     centered(page, EDITOR, 426, 20, "tiro", GREEN)
     centered(page, "Cover lettering in Layla Diwani by Mohammed Isam.", 526, 9.5, "helv", MUTED)
 
