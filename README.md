@@ -1,27 +1,70 @@
 # Liquid Mushaf
 
-<img src="cover.png" width="300" alt="Liquid Mushaf cover with gold Arabic calligraphy on dark green and the subtitle ‘Unchanging text. Fluid presentation.’">
+Liquid Mushaf has moved to a **black-only edition of the Madinah Mushaf** in the narration of Ḥafṣ ʿan ʿĀṣim. The Quranic text, vowel marks, and ayah ornaments all appear in black, without color-coded tajweed.
 
-Liquid Mushaf brings all 114 surahs of the Madinah Mushaf into a single resizable EPUB with monochrome Arabic calligraphy and ornamental ayah numbers. A companion PDF preserves the 604 source pages for readers who prefer the printed layout.
+<img src="docs/cover-v7.png" width="240" alt="Liquid Mushaf edition 7 cover with black Diwani calligraphy on white">
+
+## Digital Edition 7
+
+| Download | Font | Reading layout |
+| --- | --- | --- |
+| [Reflowable EPUB](output/Madinah-Mushaf-KFGQPC-Hafs-v7.epub) | KFGQPC Hafs Uthmanic Script 2.2 | Searchable Arabic text that adjusts to your screen and font size |
+| [A5 PDF](output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v7.pdf) | QCF v4 Hafs | 755 fixed reading pages with linked surah and juz indexes |
+
+Both formats include all 114 surahs and 6,236 ayahs, a Diwani cover, and a bilingual “About This Edition” page after Surah An-Nas.
+
+### Reading on an e-reader
+
+Choose the **EPUB** for adjustable text. Select **Publisher Font** in your reader to see the KFGQPC calligraphy and numbered ayah ornaments. Each surah flows as a continuous, justified paragraph. The EPUB requests double line spacing and leaves the side margins to your reader. Its page list links to the start of each of the 755 PDF reading pages.
+
+Choose the **PDF** to keep the same line and page breaks on every device. The A5 pages have 4 mm margins and double spacing. Most pages have 12 lines. The two opening pages have eight lines each, and six pages have 11 lines to keep headings with the text and balance the ending.
+
+## Credits
+
+- **Quranic text and original calligraphy** — King Fahd Glorious Qur’an Printing Complex (KFGQPC), Madinah, Saudi Arabia
+- **Calligrapher** — Shaykh Uthman Taha (الشيخ عثمان طه)
+- **Digital preparation and typesetting** — Mazhar Ahmed, Mazhar Ibn Nasir Ibn Naim (مظهر بن ناصر بن نعيم)\
+  BA in Islamic Studies at IOU and Dawra-e-Hadith from Qawmi Madrasa, Bangladesh
+- **PDF font and glyph mapping** — QCF v4 Hafs by Ahmad ElGharib, with glyph mapping by Mohamad Hajj Rabee
+- **Cover lettering** — [Layla Diwani](data/cover/LaylaDiwani-OFL.txt) by Mohammed Isam
+
+The EPUB uses [Hafs Uthmanic Data 2.0](data/UthmanicHafs_v2-0%20data/hafsData_v2-0.json) and embeds the unmodified [KFGQPC Hafs font](data/KFGQPC-Hafs/Hafs.ttf). The [font license](data/KFGQPC-Hafs/LICENSE.txt) is also included in the EPUB.
+
+## Build and validate edition 7
+
+Run these commands from the repository root. The PDF script updates the published A5 PDF **in place** and rebuilds its indexes. Build the EPUB second so its cover and page list match the PDF. If the PDF is already up to date, you can skip the spacing script.
+
+```sh
+python -m pip install PyMuPDF uharfbuzz fonttools
+python build/update_qcf_spacing.py
+python build/make_kfgqpc_epub.py
+```
+
+The [EPUB builder](build/make_kfgqpc_epub.py) contains the stylesheet, chapter markup, and navigation. Both builders use the line height in [qcf_pdf.py](build/qcf_pdf.py).
+
+To update only the [cover](build/add_qcf_pdf_frontmatter.py) or [edition note](build/qcf_edition.py), run `python build/add_qcf_pdf_frontmatter.py` followed by `python build/make_kfgqpc_epub.py`. This preserves the PDF reading pages.
+
+The EPUB build should report `pages: 755, surahs: 114`. Run the bundled EPUBCheck with Java, then open the book in your reader and enlarge the text to check line wrapping, vowel marks, and ayah ornaments.
+
+```sh
+java -jar build/tools/epubcheck-5.1.0/epubcheck.jar output/Madinah-Mushaf-KFGQPC-Hafs-v7.epub
+```
+
+## Earlier editions
+
+The earlier DigitalKhatt editions, including the color-coded Tajweed edition, remain in [output](output/) for reference.
+
+<details>
+<summary>DigitalKhatt reading, build, and font notes</summary>
 
 | Edition | Resizable EPUB | Kindle Previewer | Print-style PDF | Offline browser |
 | --- | --- | --- | --- | --- |
 | Monochrome | [EPUB](output/Madinah-Mushaf-DigitalKhatt.epub) | [KPF](output/Madinah-Mushaf-DigitalKhatt.kpf) | [PDF](output/Madinah-Mushaf-DigitalKhatt.pdf) | [HTML](output/Mushaf.html) |
 | Tajweed | [EPUB](output/Madinah-Mushaf-DigitalKhatt-Tajweed.epub) | [KPF](output/Madinah-Mushaf-DigitalKhatt-Tajweed.kpf) | [PDF](output/Madinah-Mushaf-DigitalKhatt-Tajweed.pdf) | [HTML](output/Mushaf-Tajweed.html) |
 
-For Kobo, use the [monochrome KEPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub) or [standard EPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.epub). The final monochrome edition uses the static New Madina font and its native ayah ornaments. The project owner confirmed on a Kobo Clara Colour that applying the font’s line height directly to the ayahs resolves the clipping at the bottom of the page. Select the publisher’s font in the reading settings.
+For Kobo, use the [monochrome KEPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub) or [standard EPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.epub). The DigitalKhatt Kobo edition uses the static New Madina font and its native ayah ornaments. The project owner confirmed on a Kobo Clara Colour that applying the font’s line height directly to the ayahs resolves the clipping at the bottom of the page. Select the publisher’s font in the reading settings.
 
-The KFGQPC Hafs v7 edition is available as a [reflowable EPUB](output/Madinah-Mushaf-KFGQPC-Hafs-v7.epub) and an [A5 PDF](output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v7.pdf). Both use double spacing. Both open with the Diwani cover and include “About This Edition” after Surah An-Nas. The PDF has 755 reading pages followed by the edition note and four index pages. After the two traditional eight-line opening pages, the QCF v4 text fills a 4 mm margin on all sides at about 24 pt. Full pages have 12 lines. Six pages have 11 lines to keep headings with the text and balance the ending.
-
-The EPUB contains searchable Arabic text from the Complex’s Hafs Uthmanic Data 2.0. Select the publisher’s font to see the KFGQPC Hafs typeface and numbered ornaments. Its page list links to the same 755 starting positions as the PDF. Text reflows with the reader’s screen and font size.
-
-## Project credit
-
-Mazhar Ahmed (Mazhar Ibn Nasir Ibn Naim)\
-BA in Islamic Studies at IOU\
-Dawra-e-Hadith from Qawmi Madrasa, Bangladesh
-
-## Reading and resizing
+### Reading and resizing
 
 Both editions use DigitalKhatt letterforms widened by 6% horizontally. The vowel marks widen with the letters, and the ayah ornaments retain their original proportions. In your EPUB reader, select the publisher’s font to see this setting. For an offline browser preview, download and open the standalone HTML.
 
@@ -37,19 +80,9 @@ Both PDFs use 5 × 9¾ inch pages. The space between printed lines is measured f
 
 For tajweed in Kindle Previewer, choose the **Tablet** profile to see the colors. A monochrome Kindle displays gray levels. The PDF preserves DigitalKhatt’s original palette and individual colored vowel marks at any zoom level.
 
-## Build and validate
+### Build and validate
 
 For Kobo font selection, start with the small controlled books and desktop references. The compatibility guide lists the Clara Colour procedure, device matrix, and separate Kobo and Kindle build commands. [E-reader compatibility](docs/EREADER_COMPATIBILITY.md) · [Test books](output/compatibility/tests) · [Reference renderings](output/compatibility/references)
-
-Run these commands from the repository root. The KFGQPC PDF script repaginates the published A5 PDF in place and rebuilds the linked surah and juz indexes. Build the EPUB second so its cover and page list match the PDF. It uses the Hafs JSON and the unmodified font in `data/KFGQPC-Hafs/`. Both scripts read `LINE_HEIGHT` from `build/qcf_pdf.py`.
-
-```sh
-python -m pip install PyMuPDF uharfbuzz fonttools
-python build/update_qcf_spacing.py
-python build/make_kfgqpc_epub.py
-```
-
-To change only the KFGQPC cover or edition note, edit `build/add_qcf_pdf_frontmatter.py` or the shared text in `build/qcf_edition.py`. Run `python build/add_qcf_pdf_frontmatter.py` and then `python build/make_kfgqpc_epub.py`. This preserves the PDF reading pages.
 
 For DigitalKhatt, run the builder with Python 3. It uses only the standard library and writes the EPUB and HTML to `output/`.
 
@@ -84,7 +117,7 @@ java -jar build/tools/epubcheck-5.1.0/epubcheck.jar output/Madinah-Mushaf-Digita
 
 To check typography, open the rebuilt EPUB in your target reader, increase the font size, and inspect line wrapping and the spacing around vowel marks.
 
-## Build inputs
+### Build inputs
 
 | Path | Role |
 | --- | --- |
@@ -99,7 +132,7 @@ The layout CSS, chapter markup, and EPUB packaging are in [the Python builder](b
 
 To regenerate the EPUB ornaments from the bundled font, install `uharfbuzz==0.56.2` and `Pillow==12.3.0`, then run `python build/make_ayah_markers.py`. Each ornament has an Arabic text alternative and scales with the surrounding verse. The HTML uses the font’s native ayah glyphs.
 
-## Quran text and tajweed data
+### Quran text and tajweed data
 
 Reading each EPUB ornament by its text alternative reproduces all 9,046 lines of DigitalKhatt’s New Madinah export character for character, including vowel marks and all 6,236 ayah numbers. DigitalKhatt credits the King Fahd Glorious Qur’an Printing Complex’s Word Mushaf as the input to its Unicode text generator and describes making minor changes during conversion. [New Madinah source](https://github.com/DigitalKhatt/digitalkhatt-js/blob/d1a747344bf9be60b8152ad6c7bd56d1092729b3/apps/site-angular/src/app/services/quran_text_madina.ts) · [Text generator](https://github.com/DigitalKhatt/visualmetafont#quran-text-generator)
 
@@ -109,10 +142,12 @@ The tajweed EPUB and HTML contain selectable Arabic text with native color spans
 
 To download the original `tajweed_data.json`, open the [DigitalKhatt reader in debug mode](https://digitalkhatt.org/ot/newmedina?debug), choose **Debug → Save Tajweed**, and select `NewMadinah` in the downloaded JSON. The text is in `quranText.NewMadinah`. In `tajweedResult.NewMadinah`, page keys start at `"1"`, line arrays start at zero, and each line maps character offsets to color classes. Expanding the repository’s ranges reproduces every position in that export.
 
-## Font attribution
+### Font attribution
 
 Liquid Mushaf Wide is derived from the regular weight of DigitalKhatt New Madina, from the `fonts-v0.1.0` release. The font credits Amine Anane and Tarteel Inc. and is distributed under the SIL Open Font License 1.1. [Upstream release](https://github.com/DigitalKhatt/typesetting/releases/tag/fonts-v0.1.0) · [Bundled license](data/New-Madina-OFL.txt)
 
 The PDF builder applies the shared width setting as it positions the original glyphs. To regenerate the reflowable fonts, install `fonttools` and `uharfbuzz`, run `python build/make_wide_font.py`, then run `python build/make_tajweed_ink.py`. Liquid Quran Tajweed Ink uses the widened outlines and the same license.
 
 The optional cover script uses the earlier `data/digitalkhatt.otf`. That font carries a separate AGPL v3-or-later license with a document-embedding exception.
+
+</details>
