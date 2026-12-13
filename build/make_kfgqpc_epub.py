@@ -29,8 +29,9 @@ CSS = f"""@font-face {{
   font-weight: normal;
   font-style: normal;
 }}
-body {{ margin: 4mm; }}
-body.cover-page {{ margin: 0; padding: 0; }}
+/* Leave the reading margins to the device. Only the supplementary pages need an inset. */
+html, body, .mushaf {{ margin: 0; padding: 0; }}
+nav, section {{ margin: 4mm; }}
 .cover {{ text-align: center; }}
 .cover img {{ display: block; width: 100%; height: auto; margin: auto; }}
 @supports (object-fit: contain) {{
@@ -43,7 +44,15 @@ body.cover-page {{ margin: 0; padding: 0; }}
   line-height: {LINE_HEIGHT};
 }}
 .surah-head, .basmala {{ margin: 0 0 0.25em; text-align: center; break-after: avoid; }}
-.quran-text {{ margin: 0; text-align: justify; text-justify: inter-word; text-indent: 0; }}
+.mushaf {{ text-align: justify; }}
+p.quran-text {{
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+  text-align: justify !important;
+  text-justify: inter-word;
+  text-align-last: start;
+}}
 .ayah, .ayah-number {{ font-family: "KFGQPC Hafs", serif; line-height: {LINE_HEIGHT}; }}
 .ayah-number {{ white-space: nowrap; font-variant-ligatures: common-ligatures; }}
 .translation {{ font-size: 0.85em; padding-inline-start: 0.4em; }}
@@ -130,7 +139,8 @@ def chapter(number, rows, basmala, page_links, breaks):
             else:
                 anchors.append((offset, anchor))
         verses.append(verse(row, anchors))
-    body = f'<main>{heading}<p class="quran-text">{" ".join(verses)}</p></main>'
+    body = (f'<main class="mushaf">{heading}'
+            f'<p class="quran-text" dir="rtl">{" ".join(verses)}</p></main>')
     return xhtml_doc("ar", title, body, explicit_body_direction=True)
 
 
