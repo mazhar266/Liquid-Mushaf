@@ -11,7 +11,9 @@ Liquid Mushaf brings all 114 surahs of the Madinah Mushaf into a single resizabl
 
 For Kobo, use the [monochrome KEPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.kepub.epub) or [standard EPUB](output/compatibility/kobo/Liquid-Mushaf-kobo.epub). The final monochrome edition uses the static New Madina font and its native ayah ornaments. The project owner confirmed on a Kobo Clara Colour that applying the font’s line height directly to the ayahs resolves the clipping at the bottom of the page. Select the publisher’s font in the reading settings.
 
-The QCF v4 Hafs edition is available as a [resizable EPUB](output/Madinah-Mushaf-KFGQPC-QCF-v4.epub), an [A5 PDF](output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v6.pdf) and a [fixed-page Kindle EPUB](output/Madinah-Mushaf-KFGQPC-QCF-v4-Kindle.epub). The Kindle copy displays the 604 QCF v4 pages as images, so the Arabic is visible without loading a publisher font. Upload that copy with [Send to Kindle](https://www.amazon.com/sendtokindle). To rebuild it from the A5 PDF, run `python build/make_qcf_kindle_epub.py` with PyMuPDF and Pillow installed.
+The KFGQPC Hafs v7 edition is available as a [reflowable EPUB](output/Madinah-Mushaf-KFGQPC-Hafs-v7.epub) and an [A5 PDF](output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v7.pdf). Both use double spacing. Both open with the Diwani cover and include “About This Edition” after Surah An-Nas. The PDF has 755 reading pages followed by the edition note and four index pages. After the two traditional eight-line opening pages, the QCF v4 text fills a 4 mm margin on all sides at about 24 pt. Full pages have 12 lines. Six pages have 11 lines to keep headings with the text and balance the ending.
+
+The EPUB contains searchable Arabic text from the Complex’s Hafs Uthmanic Data 2.0. Select the publisher’s font to see the KFGQPC Hafs typeface and numbered ornaments. Its page list links to the same 755 starting positions as the PDF. Text reflows with the reader’s screen and font size.
 
 ## Project credit
 
@@ -39,7 +41,17 @@ For tajweed in Kindle Previewer, choose the **Tablet** profile to see the colors
 
 For Kobo font selection, start with the small controlled books and desktop references. The compatibility guide lists the Clara Colour procedure, device matrix, and separate Kobo and Kindle build commands. [E-reader compatibility](docs/EREADER_COMPATIBILITY.md) · [Test books](output/compatibility/tests) · [Reference renderings](output/compatibility/references)
 
-From the repository root, run the builder with Python 3. It uses only the standard library and writes the EPUB and HTML to `output/`.
+Run these commands from the repository root. The KFGQPC PDF script repaginates the published A5 PDF in place and rebuilds the linked surah and juz indexes. Build the EPUB second so its cover and page list match the PDF. It uses the Hafs JSON and the unmodified font in `data/KFGQPC-Hafs/`. Both scripts read `LINE_HEIGHT` from `build/qcf_pdf.py`.
+
+```sh
+python -m pip install PyMuPDF uharfbuzz fonttools
+python build/update_qcf_spacing.py
+python build/make_kfgqpc_epub.py
+```
+
+To change only the KFGQPC cover or edition note, edit `build/add_qcf_pdf_frontmatter.py` or the shared text in `build/qcf_edition.py`. Run `python build/add_qcf_pdf_frontmatter.py` and then `python build/make_kfgqpc_epub.py`. This preserves the PDF reading pages.
+
+For DigitalKhatt, run the builder with Python 3. It uses only the standard library and writes the EPUB and HTML to `output/`.
 
 ```sh
 python build/make_epub.py

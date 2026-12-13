@@ -15,9 +15,8 @@ __pycache__/
 !/output/Madinah-Mushaf-DigitalKhatt-Tajweed.kpf
 !/output/Madinah-Mushaf-DigitalKhatt-Tajweed.pdf
 !/output/Mushaf-Tajweed.html
-!/output/Madinah-Mushaf-KFGQPC-QCF-v4.epub
-!/output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v6.pdf
-!/output/Madinah-Mushaf-KFGQPC-QCF-v4-Kindle.epub
+!/output/Madinah-Mushaf-KFGQPC-Hafs-v7.epub
+!/output/Madinah-Mushaf-KFGQPC-QCF-v4-A5-v7.pdf
 
 # Ship the small device-test books and visual references. Full profile builds
 # can be regenerated locally alongside them.

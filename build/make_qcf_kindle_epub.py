@@ -123,7 +123,7 @@ def build(pdf, target):
         toc = [(level, label, page - start) for level, label, page in source.get_toc()
                if start < page <= end and SURAH_RE.match(label.split(". ", 1)[-1])]
         if len(source) < end or len(toc) != 114 or "QCF v4" not in (source.metadata.get("title") or ""):
-            raise ValueError("Expected the complete QCF v4 A5 PDF with 604 pages and 114 surah bookmarks")
+            raise ValueError(f"Expected the complete QCF v4 A5 PDF with {PAGE_COUNT} pages and 114 surah bookmarks")
         rect = source[start].rect
         size = (rect * pymupdf.Matrix(RENDER_SCALE, RENDER_SCALE)).irect
         width, height = size.width, size.height

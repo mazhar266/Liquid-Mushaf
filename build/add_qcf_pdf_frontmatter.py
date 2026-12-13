@@ -1,25 +1,27 @@
-"""Add the Liquid Mushaf Diwani cover and credits to the QCF v4 PDF."""
+"""Add the Liquid Mushaf Diwani cover and edition note to the QCF v4 PDF."""
 
 import argparse
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 
 import pymupdf
 import uharfbuzz as hb
 
 from add_qcf_pdf_index import PDF, draw_text
 from make_epub import DATA
-from qcf_pdf import FRONT_LABELS, INDEX_LABEL, MARGIN, PAGE_COUNT, mushaf_start, set_page_labels
+from qcf_edition import ABOUT_CSS, about_markup
+from qcf_pdf import (
+    ABOUT_LABEL, EDITION, FRONT_LABELS, INDEX_LABEL, MARGIN, PAGE_COUNT, mushaf_start, set_page_labels,
+)
 
 
 DIWANI = DATA / "cover" / "LaylaDiwani.ttf"
 TITLE = "Liquid Mushaf"
 SUBTITLE = "Optimized for e-readers"
-EDITOR = "Mazhar Ibn Nasir Ibn Naim"
-GREEN = (0.047, 0.145, 0.122)
 BLACK = (0,)
 WHITE = (1,)
-MUTED = (0.34, 0.35, 0.31)
 
 
 def centered(page, text, y, size, face, color):
@@ -52,46 +54,71 @@ def draw_cover(page):
     centered(page, SUBTITLE, 334, 13, "helv", BLACK)
 
 
-def draw_credits(page):
-    width = page.rect.width
-    middle = width / 2
-    centered(page, "Credits", 122, 31, "tiro", GREEN)
-    page.draw_line((middle - 21, 148), (middle + 21, 148), color=MUTED, width=0.45)
-    centered(page, "Mushaf source", 192, 11, "hebo", MUTED)
-    centered(page, "King Fahd Glorious Qur'an Printing Complex", 224, 15, "tiro", GREEN)
-    centered(page, "(KFGQPC), Madinah", 245, 15, "tiro", GREEN)
-    for row, text in enumerate((
-        "The Quranic text, Madinah Mushaf page layout,",
-        "and original calligraphy are from the Complex.",
-        "Calligraphy by Uthman Taha. QCF v4 Hafs font build",
-        "by Ahmad ElGharib, with glyph mapping by Mohamad Hajj Rabee.",
-    )):
-        centered(page, text, 276 + row * 17, 11, "helv", GREEN)
-    page.draw_line((middle - 21, 359), (middle + 21, 359), color=MUTED, width=0.45)
-    centered(page, "Edited by", 394, 11, "hebo", MUTED)
-    centered(page, EDITOR, 426, 20, "tiro", GREEN)
-    centered(page, "Cover lettering in Layla Diwani by Mohammed Isam.", 526, 9.5, "helv", MUTED)
+def draw_about(page):
+    css = ABOUT_CSS + """
+    @font-face { font-family: "KFGQPC Hafs"; src: url(Hafs.ttf); }
+    body { margin: 0; color: #0c251f; font-size: 13pt; }
+    .about .label, .about .notes { color: #54594f; }
+    .about .rule { width: 12%; margin-left: 44%; color: #758070; }
+    .about .section { margin-top: 1.28em; }
+    .about .prayer { padding: 0 11%; }
+    """
+    markup = about_markup(epub=False)
+    area = page.rect + (25, 38, -25, -38)
+    archive = pymupdf.Archive(str(DATA / "KFGQPC-Hafs"))
+    _, scale = page.insert_htmlbox(area, markup, css=css, archive=archive)
+
+    # The embedded font's shaped glyphs do not map back to Arabic on copy.
+    # Supply the logical text of each Arabic line, as on the reading pages.
+    arabic = [p.text for p in ElementTree.fromstring(markup).findall('.//p[@lang="ar"]')]
+    font, = [f for f in page.get_fonts(full=True) if "KFGQPC" in f[3]]
+    stream = font[-1]
+    content = page.parent.xref_stream(stream)
+    pattern = rb"/" + font[4].encode() + rb" ([\d.]+) Tf.*?(?=\n(?:ET|/F|[^\n]* rg))"
+    runs = list(re.finditer(pattern, content, re.DOTALL))
+    face = hb.Font(hb.Face((DATA / "KFGQPC-Hafs" / "Hafs.ttf").read_bytes()))
+    for match, text in reversed(list(zip(runs, arabic, strict=True))):
+        # The HTML form uses downward y coordinates. Draw the Arabic on
+        # the same baseline with the index renderer's searchable text layer.
+        baseline = float(re.search(rb"([\d.]+) Tm", match[0])[1])
+        run = draw_text(face, text, area.width / (2 * scale), -baseline, float(match[1]), "center")
+        run = run.replace("/IDX", "/" + font[4])
+        marked = "ET q 1 0 0 -1 0 0 cm\n" + run + "\nQ BT"
+        content = content[:match.start()] + marked.encode("ascii") + content[match.end():]
+    page.parent.update_stream(stream, content)
 
 
 def add_frontmatter(source, output):
     with pymupdf.open(source) as document:
         start = mushaf_start(document)
-        if len(document) < start + PAGE_COUNT or "QCF v4" not in (document.metadata.get("title") or ""):
+        end = start + PAGE_COUNT
+        if len(document) < end or "QCF v4" not in (document.metadata.get("title") or ""):
             raise ValueError("Expected the complete QCF v4 A5 PDF")
-        indexed = any(label.get("prefix") == INDEX_LABEL for label in document.get_page_labels())
+        has_about = len(document) > end and document[end].get_label() == ABOUT_LABEL
+        index = end + int(has_about)
+        indexed = len(document) > index
+        if indexed and not document[index].get_label().startswith(INDEX_LABEL):
+            raise ValueError("Unexpected pages after the Mushaf")
         rect = document[start].rect
+        toc = [[1, FRONT_LABELS[0], 1], [1, ABOUT_LABEL, PAGE_COUNT + 2]]
+        for level, label, page, location in document.get_toc(simple=False):
+            if start < page <= end:
+                target = page - start + 1
+            elif page > index:
+                target = page - index + PAGE_COUNT + 2
+            else:
+                continue
+            toc.append([level, label, target, location["to"].y])
+
+        if has_about:
+            document.delete_page(end)
         if start:
             document.delete_pages(0, start - 1)
-        for number in range(len(FRONT_LABELS)):
-            document.new_page(pno=number, width=rect.width, height=rect.height)
-        draw_cover(document[0])
-        draw_credits(document[1])
-        existing = [[level, label, page, location["to"].y] for level, label, page, location
-                    in document.get_toc(simple=False) if page > len(FRONT_LABELS)]
-        front = [[1, label, number] for number, label in enumerate(FRONT_LABELS, 1)]
-        document.set_toc(front + existing)
-        set_page_labels(document, len(FRONT_LABELS), indexed)
-        document.set_metadata({**document.metadata, "title": f"{TITLE} — QCF v4 Hafs"})
+        draw_cover(document.new_page(pno=0, width=rect.width, height=rect.height))
+        draw_about(document.new_page(pno=PAGE_COUNT + 1, width=rect.width, height=rect.height))
+        document.set_toc(toc)
+        set_page_labels(document, 1, indexed, about=True)
+        document.set_metadata({**document.metadata, "title": f"{TITLE} — QCF v4 Hafs ({EDITION})"})
         document.save(output, garbage=3, deflate=True)
 
 
@@ -106,7 +133,7 @@ def main():
         staged = Path(scratch) / output.name
         add_frontmatter(args.pdf, staged)
         staged.replace(output)
-    print(f"Updated {output} with the Diwani cover and credits")
+    print(f"Updated {output} with the Diwani cover and edition note")
 
 
 if __name__ == "__main__":

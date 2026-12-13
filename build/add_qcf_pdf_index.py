@@ -1,10 +1,9 @@
-"""Append linked surah and juz indexes to the 604-page QCF v4 A5 PDF."""
+"""Append linked surah and juz indexes to the QCF v4 A5 PDF."""
 
 import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
 
 import pymupdf
@@ -12,7 +11,9 @@ import uharfbuzz as hb
 
 from make_epub import AR_DIGITS, AYAH_MARKER_RE, BASMALA, DATA, HAFS_JSON, OUT, SURAH_RE
 from make_print_pdf import shape_line
-from qcf_pdf import FRONT_LABELS, INDEX_LABEL, MARGIN, PAGE_COUNT, PDF_NAME, mushaf_start, set_page_labels
+from qcf_pdf import (
+    ABOUT_LABEL, FRONT_LABELS, INDEX_LABEL, LINE_SOURCE, MARGIN, PAGE_COUNT, PDF_NAME, mushaf_start, set_page_labels,
+)
 
 
 PDF = OUT / PDF_NAME
@@ -21,8 +22,6 @@ SURAH_TITLE = "فهرس السور"
 JUZ_TITLE = "فهرس الأجزاء"
 SURAH_INDEX_PAGES = 3
 SURAHS_PER_PAGE = 38
-LINE_SOURCE = re.compile(rb"/ActualText <FEFF([0-9a-fA-F]+)> >> BDC\n"
-                         rb"BT /\S+ [-\d.]+ Tf 3 Tr [-\d.]+ 0 0 1 [-\d.]+ ([-\d.]+) Tm")
 
 
 @dataclass(frozen=True)
@@ -47,7 +46,8 @@ def ayah_destinations(document, wanted, body_start):
         rows = LINE_SOURCE.findall(page.read_contents())
         if not rows:
             raise ValueError(f"Missing source lines on PDF page {page.number + 1}")
-        for encoded, baseline in rows:
+        tops = [box[1] for kind, box in page.get_bboxlog() if kind == "fill-text"]
+        for (encoded, _), top in zip(rows, tops, strict=True):
             line = bytes.fromhex(encoded.decode()).decode("utf-16-be").rstrip("\n")
             if SURAH_RE.match(line):
                 if start is not None:
@@ -57,7 +57,7 @@ def ayah_destinations(document, wanted, body_start):
                 continue
             if line == BASMALA and surah != 1:
                 continue
-            destination = (page.number - body_start + 1, max(0, page.rect.height - float(baseline) - 25))
+            destination = (page.number - body_start + 1, max(0, top - 1))
             offset = 0
             for marker in AYAH_MARKER_RE.finditer(line):
                 if start is None and line[offset:marker.start()].strip(" ۞"):
@@ -98,8 +98,6 @@ def index_entries(document, body_start):
     for number, row in starts.items():
         surah, ayah = row["sura_no"], row["aya_no"]
         page, top = positions[surah, ayah]
-        if page != row["page"]:
-            raise ValueError(f"Juz {number} starts on PDF page {page}, expected {row['page']}")
         juz.append(Entry(number, names[surah], page, top, ayah))
     return surahs, juz
 
@@ -166,7 +164,9 @@ def draw_index(page, entries, title, other_title, other_page, body_start, font, 
 def add_indexes(source, output):
     with pymupdf.open(source) as document:
         body_start = mushaf_start(document)
-        index_start = body_start + PAGE_COUNT
+        end = body_start + PAGE_COUNT
+        about = len(document) > end and document[end].get_label() == ABOUT_LABEL
+        index_start = end + int(about)
         if len(document) < index_start or "QCF v4" not in (document.metadata.get("title") or ""):
             raise ValueError("Expected the complete QCF v4 A5 PDF")
         surahs, juz = index_entries(document, body_start)
@@ -175,7 +175,7 @@ def add_indexes(source, output):
                 entry["startpage"] == index_start and entry.get("prefix") == INDEX_LABEL
                 for entry in document.get_page_labels()
             ):
-                raise ValueError("Unexpected pages after the 604 Mushaf pages")
+                raise ValueError("Unexpected pages after the Mushaf pages")
             document.delete_pages(index_start, len(document) - 1)
 
         font_bytes = INDEX_FONT.read_bytes()
@@ -191,13 +191,15 @@ def add_indexes(source, output):
                        SURAH_TITLE, JUZ_TITLE, juz_page, body_start, font, font_bytes)
         draw_index(document[juz_page], juz, JUZ_TITLE, SURAH_TITLE, index_start, body_start, font, font_bytes)
         toc = [[1, label, page] for page, label in enumerate(FRONT_LABELS[:body_start], 1)]
+        if about:
+            toc.append([1, ABOUT_LABEL, end + 1])
         toc.extend([[1, SURAH_TITLE, index_start + 1], *([
             2, f"{arabic_number(row.number)}. سُورَةُ {row.name}", body_start + row.page, row.top
         ] for row in surahs), [1, JUZ_TITLE, juz_page + 1], *([
             2, f"الجزء {arabic_number(row.number)}", body_start + row.page, row.top
         ] for row in juz)])
         document.set_toc(toc)
-        set_page_labels(document, body_start, indexed=True)
+        set_page_labels(document, body_start, indexed=True, about=about)
         document.save(output, garbage=3, deflate=True)
 
     with pymupdf.open(output) as document:
