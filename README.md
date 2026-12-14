@@ -50,6 +50,22 @@ The EPUB build should report `pages: 755, surahs: 114`. Run the bundled EPUBChec
 java -jar build/tools/epubcheck-5.1.0/epubcheck.jar output/Madinah-Mushaf-KFGQPC-Hafs-v7.epub
 ```
 
+### Verify the rendered Mushaf page by page
+
+The [image verifier](build/verify_mushaf_images.py) opens the shipped v7 EPUB in Chromium. It captures the actual reading view and compares each word, sign and numbered ornament with the publisher data rendered in the Hafs font. It groups the results by the **604 Madinah folios** in the publisher data. These numbers differ from the 755 reading pages in our A5 PDF.
+
+For direct comparisons with the King Fahd Complex’s electronic Hafs v2 edition, extract `uthmanic_hafs_v2-0.pdf` and `uthmanic_hafs_v20.ttf` from the publisher’s `UthmanicHafs_v2-0.zip` into `output/verification-inputs/original/`. Use Python 3.11 or later and Chromium, Chrome or Edge. On Windows, substitute `py -3` for `python`.
+
+```sh
+python -m pip install playwright pillow numpy fonttools pymupdf uharfbuzz
+python -m playwright install chromium
+python build/verify_mushaf_images.py --pages 1,3,49,226,546,604 --reference-pdf output/verification-inputs/original/uthmanic_hafs_v2-0.pdf --pdf-font output/verification-inputs/original/uthmanic_hafs_v20.ttf
+```
+
+Use `--pages all --jobs 4` in place of the sample selection to screen all 6,236 numbered ayahs. Open `index.html` in the output directory printed by the command. Choose a folio, then **Inspect individual words** to compare the EPUB and PDF crops alongside the surrounding lines. Each folio also includes the full images and findings. The JSON records input hashes, reader settings and word coordinates. To check a different reading width or size, pass `--width` or `--root-px`.
+
+The PDF comparison uses the original publisher font to locate glyphs, then compares the actual pixels on the page. Uncertain positions, missing ink and different shapes go into the review report. A second PDF edition or scan can be attached for manual comparison using `--reference-pdf` and, for front matter, `--pdf-offset`. Omitting the PDF runs the font-template comparison alone. The automated checks cover numbered ayahs. Headings, unnumbered basmalas and final editorial sign-off require visual review.
+
 ## Earlier editions
 
 The earlier DigitalKhatt editions, including the color-coded Tajweed edition, remain in [output](output/) for reference.
